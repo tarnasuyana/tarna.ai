@@ -59,11 +59,18 @@ export async function POST(req: Request) {
     if (!res.ok) {
       return Response.json({ reply: `Gagal dari tarna ai ${res.status}: ${data.error?.message || "Coba cek kunci kamu"}` });
     }
-        let reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, Tarna lagi sibuk, coba lagi.";
+
+    const teksAsli = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, Tarna lagi sibuk, coba lagi.";
     let ingatanBaru = "";
-    const cariIngatan = reply.match(/\[INGATAN:\s*(.*?)\]/);
+    let reply = teksAsli;
+    const cariIngatan = teksAsli.match(/\[INGATAN:([^\]]+)\]/);
     if (cariIngatan) {
-      ingatanBaru = cariIngatan[1];
-      reply = reply.replace(/\[INGATAN:\s*.*?\]/, "").trim();
+      ingatanBaru = cariIngatan[1].trim();
+      reply = teksAsli.replace(/\[INGATAN:[^\]]+\]/, "").trim();
     }
+
     return Response.json({ reply, ingatanBaru });
+  } catch (e: any) {
+    return Response.json({ reply: "Ada gangguan di jalur penghubung: " + e.message });
+  }
+}
