@@ -36,40 +36,30 @@ export async function POST(req: Request) {
       return Response.json({ reply: hasilCari });
     }
 
-    if (!process.env.OPENROUTER_API_KEY) {
+    if (!process.env.GEMINI_API_KEY) {
       return Response.json({ reply: "Kunci belum kebaca, matikan dulu pelayanannya lalu nyalakan lagi." });
     }
 
-    const pesanPaksa = messages.map((m: any, i: number) => {
-      if (i === messages.length - 1 && m.role === "user") {
-        return { ...m, content: m.content + " [PENTING: Jawab HANYA dalam Bahasa Indonesia. DILARANG memakai Bahasa Inggris dan DILARANG memakai Bahasa Sunda. Jangan tampilkan pikiranmu, hanya tampilkan jawaban akhir.]" };
-      }
-      return m;
-    });
+    const riwayat = messages.map((m: any) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content + " [PENTING: Jawab HANYA dalam Bahasa Indonesia. DILARANG memakai Bahasa Inggris dan DILARANG memakai Bahasa Sunda. Jangan tampilkan pikiranmu, hanya tampilkan jawaban akhir.]" }],
+    }));
 
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`, {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "http://localhost:3000",
-        "X-Title": "Tarna",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemma-4-31b-it:free",
-        max_tokens: 1000,
-        messages: [
-          { role: "system", content: `${ATURAN_TARNA} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` },
-          ...pesanPaksa,
-        ],
+        system_instruction: { parts: [{ text: `${ATURAN_TARNA} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` }] },
+        contents: riwayat,
+        generationConfig: { maxOutputTokens: 1000 },
       }),
     });
 
     const data = await res.json();
     if (!res.ok) {
-      return Response.json({ reply: `Gagal dari tempat kecerdasan ${res.status}: ${data.error?.message || "Coba cek kunci kamu"}` });
+      return Response.json({ reply: `Gagal dari tarna ai ${res.status}: ${data.error?.message || "Coba cek kunci kamu"}` });
     }
-    const reply = data.choices?.[0]?.message?.content || "Maaf, Tarna lagi sibuk, coba lagi.";
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, Tarna lagi sibuk, coba lagi.";
     return Response.json({ reply });
   } catch (e: any) {
     return Response.json({ reply: "Ada gangguan di jalur penghubung: " + e.message });
