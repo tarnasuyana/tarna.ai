@@ -56,7 +56,7 @@ export async function POST(req: Request) {
         "X-Title": "Tarna",
       },
       body: JSON.stringify({
-        model: "meta-llama/llama-3.3-70b-instruct:free",
+        model: "google/gemma-4-31b-it:free",
         max_tokens: 1000,
         messages: [
           { role: "system", content: `${ATURAN_TARNA} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` },
