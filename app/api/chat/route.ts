@@ -45,19 +45,29 @@ export async function POST(req: Request) {
       parts: [{ text: m.content + " [PENTING: Jawab HANYA dalam Bahasa Indonesia. DILARANG memakai Bahasa Inggris dan DILARANG memakai Bahasa Sunda. Jangan tampilkan pikiranmu, hanya tampilkan jawaban akhir.]" }],
     }));
 
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: `${ATURAN_TARNA} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` }] },
-        contents: riwayat,
-        generationConfig: { maxOutputTokens: 1000 },
-      }),
-    });
+    // ===== INI YANG SAYA GANTI: COBA 3 MODEL, KALAU PENUH PINDAH OTOMATIS =====
+    const daftarModel = ["gemini-2.0-flash", "gemini-1.5-flash", "gemini-3.5-flash-lite"];
+    let data: any = null;
+    let res: any = null;
 
-    const data = await res.json();
+    for (const model of daftarModel) {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: `${ATURAN_TARNA} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` }] },
+          contents: riwayat,
+          generationConfig: { maxOutputTokens: 1000 },
+        }),
+      });
+      data = await res.json();
+      if (res.ok) break;
+      if (res.status !== 503 && res.status !== 429) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+
     if (!res.ok) {
-      return Response.json({ reply: `Gagal dari tarna ai ${res.status}: ${data.error?.message || "Coba cek kunci kamu"}` });
+      return Response.json({ reply: "Tarna lagi ramai yang tanya, tunggu sebentar ya, coba kirim lagi." });
     }
 
     const teksAsli = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, Tarna lagi sibuk, coba lagi.";
