@@ -44,7 +44,8 @@ function PemberitahuanAwal() {
 
     let anim: number;
     function gambar() {
-      ctx!.clearRect(0, 0, lebar, tinggi);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, lebar, tinggi);
       partikel = partikel.filter((p) => p.hidup > 0);
       for (const p of partikel) {
         p.x += p.vx;
@@ -53,13 +54,13 @@ function PemberitahuanAwal() {
         p.vx *= 0.98;
         p.vy *= 0.98;
         p.hidup--;
-        ctx!.globalAlpha = p.hidup / 90;
-        ctx!.fillStyle = p.warna;
-        ctx!.beginPath();
-        ctx!.arc(p.x, p.y, p.ukuran, 0, Math.PI * 2);
-        ctx!.fill();
+        ctx.globalAlpha = p.hidup / 90;
+        ctx.fillStyle = p.warna;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.ukuran, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx!.globalAlpha = 1;
+      ctx.globalAlpha = 1;
       anim = requestAnimationFrame(gambar);
     }
     gambar();
@@ -181,7 +182,6 @@ export default function Home() {
       <div className="max-w-2xl mx-auto">
         <h4 className="text-4xl font-bold text-center mb-2">TARNA AI Video Generator</h4>
 
-        {/* INI SUDAH SAYA PASANGKAN, KEMBANG API + TULISAN BERJALAN */}
         <PemberitahuanAwal />
         
         <a href="/chat" className="block text-center mt-2 mb-6 text-purple-400 font-bold">
@@ -214,7 +214,15 @@ export default function Home() {
         <div className="mt-8 p-6 bg-zinc-900 rounded-xl text-center text-gray-400">
           Hasil video akan muncul di sini
         </div>
-      </div><a href="/tetris" className="bg-white/10 px-3 py-2 rounded-full text-sm">🎮 Main Tetris</a>
+
+        {/* TOMBOL TETRIS - SUDAH DIPINDAH KE DALAM KOTAK, BIAR TIDAK ERROR */}
+        <div className="text-center mt-6">
+          <a href="/tetris" className="inline-block bg-white/10 px-5 py-3 rounded-full text-sm font-bold">
+            🎮 Main Tetris
+          </a>
+        </div>
+
+      </div>
     </div>
   );
 }
