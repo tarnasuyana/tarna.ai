@@ -22,20 +22,20 @@ export default function Home() {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      alert("Ini masih demo UI. Nanti kita sambungkan ke API MAGI-2!");
+      alert("Ini masih demo sayanggg . tarna ai video belum mulai!");
     }, 2000);
   };
 
   return (
     <div className="min-h-screen bg-black text-white p-6">
       <div className="max-w-2xl mx-auto">
-        <h4 className="text-4xl font-bold text-center mb-2">TARNA AI Video Generator</h4>
+        <h4 className="text-4xl font-bold text-center mb-2">TARNA AI Video Generator dan chat</h4>
 
         {/* TULISAN BERJALAN - VERSI RINGAN, TANPA KEMBANG API */}
         <div className="rounded-[18px] p-[4px] mb-4 bg-gradient-to-r from-red-500 via-yellow-400 via-green-400 via-blue-600 via-purple-600 to-pink-500">
           <div className="bg-[#fffbe6] rounded-[14px] py-3 overflow-hidden whitespace-nowrap">
             <div className="inline-block animate-[jalanTeks_26s_linear_infinite] font-black text-[24px] leading-[1.5]">
-              <span className="text-red-600">Maaf, video yang dibuat otomatis belum bisa dipakai, karena belum ada modal dan masih proses pengembangan aplikasi. Silakan chat Tarna AI saja dulu, ya! 🙏&nbsp;&nbsp;&nbsp;</span>
+              <span className="text-red-600">Maaf, generated video tarna ai yang dibuat otomatis belum bisa dipakai, karena belum ada modal dan masih proses pengembangan aplikasi. Silakan chat Tarna AI saja dulu, ya! 🙏&nbsp;&nbsp;&nbsp;</span>
             </div>
           </div>
         </div>
@@ -43,10 +43,10 @@ export default function Home() {
         <style>{`@keyframes jalanTeks { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }`}</style>
 
         <a href="/chat" className="block text-center mt-2 mb-6 text-purple-400 font-bold">
-          💬 Bingung ide? Tanya TARNA AI buat bikin Storyboard →
+          💬 Bingung ide? Tanya TARNA AI buat bikin Storyboard cerita atau tanya apa saja boleh →
         </a>
 
-        <p className="text-center text-gray-400 mb-8">Buat video TARNA AI dari teks - MAGI-2 / Seedance</p>
+        <p className="text-center text-gray-400 mb-8">generated video TARNA AI dan chat
 
         <label className="block mb-2 font-semibold">Prompt Video:</label>
         <textarea
@@ -66,17 +66,19 @@ export default function Home() {
           onClick={handleGenerate}
           className="w-full mt-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-lg"
         >
-          {loading ? "Lagi Bikin Video..." : "Generate Video"}
+          {loading ? "Lagi Bikin Video..." : "Generate Video belum mulai"}
         </button>
+
+        {/* TOMBOL TETRIS - SUDAH DIPINDAH KE BAWAH GENERATE VIDEO, UKURAN SAMA, WARNA HIJAU */}
+        <a
+          href="/tetris"
+          className="block w-full mt-4 py-4 bg-green-600 hover:bg-green-500 rounded-xl font-bold text-lg text-center"
+        >
+          🎮 Main Tetris aja dulu 
+        </a>
 
         <div className="mt-8 p-6 bg-zinc-900 rounded-xl text-center text-gray-400">
           Hasil video akan muncul di sini
-        </div>
-
-        <div className="text-center mt-6">
-          <a href="/tetris" className="inline-block bg-white/10 px-5 py-3 rounded-full text-sm font-bold">
-            🎮 Main Tetris
-          </a>
         </div>
 
       </div>
