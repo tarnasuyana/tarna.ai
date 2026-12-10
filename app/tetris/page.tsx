@@ -17,6 +17,7 @@ const BENTUK: any = {
   L: [[0,0,1],[1,1,1]],
 };
 const TIPE = ["I","O","T","S","Z","J","L"];
+const buatPapanKosong = () => Array.from({length: ROWS}, () => Array(COLS).fill(""));
 
 export default function Tetris() {
   const canvasRef = useRef<any>(null);
@@ -29,11 +30,10 @@ export default function Tetris() {
   const [pesan, setPesan] = useState("Pencet MULAI MAIN! Susun balok sampai penuh 1 baris!");
 
   const S = useRef({
-    mulai: false, papan: [] as any[], blok: null as any, blokX: 3, blokY: 0, tipe: "T",
+    mulai: false, papan: buatPapanKosong(), blok: null as any, blokX: 3, blokY: 0, tipe: "T",
     skor: 0, garis: 0, level: 1, frame: 0, jatuhCepat: false
   });
 
-  // === SUARA - 1 MESIN SAJA, BIAR TIDAK PATAH / HILANG ===
   const dapatAudio = () => {
     if (!audioRef.current) {
       const AC = window.AudioContext || (window as any).webkitAudioContext;
@@ -74,21 +74,20 @@ export default function Tetris() {
     } catch(e){}
   };
 
-  const buatPapan = () => Array.from({length: ROWS}, () => Array(COLS).fill(""));
   const acakBlok = () => {
     const t = TIPE[Math.floor(Math.random()*TIPE.length)];
     return { bentuk: BENTUK[t], tipe: t };
   };
 
   const mulaiMain = () => {
-    S.current.papan = buatPapan();
+    S.current.papan = buatPapanKosong();
     const b = acakBlok();
     S.current.blok = b.bentuk;
     S.current.tipe = b.tipe;
     S.current.blokX = 3; S.current.blokY = 0;
     S.current.skor = 0; S.current.garis = 0; S.current.level = 1; S.current.mulai = true;
     setSkor(0); setLevel(1); setGaris(0); setMulai(true); setKalah(false);
-    setPesan("Main! ← → geser, ↓ cepat, PUTAR, JATUH!");
+    setPesan("Main! Geser, PUTAR, JATUH!");
     bunyi("menang");
   };
 
@@ -100,11 +99,12 @@ export default function Tetris() {
     const BS = 30;
 
     const nabrak = (bentuk: any, x: number, y: number) => {
+      if (!bentuk) return true;
       for (let r=0; r<bentuk.length; r++) for (let c=0; c<bentuk[r].length; c++) {
         if (!bentuk[r][c]) continue;
         const nx = x+c, ny = y+r;
         if (nx<0 || nx>=COLS || ny>=ROWS) return true;
-        if (ny>=0 && S.current.papan[ny][nx]) return true;
+        if (ny>=0 && S.current.papan[ny] && S.current.papan[ny][nx]) return true;
       }
       return false;
     };
@@ -112,20 +112,19 @@ export default function Tetris() {
     const kunciBlok = () => {
       const s = S.current;
       const b = s.blok;
+      if (!b) return;
       for (let r=0; r<b.length; r++) for (let c=0; c<b[r].length; c++) {
         if (b[r][c]) {
           const ny = s.blokY+r, nx = s.blokX+c;
-          if (ny>=0) s.papan[ny][nx] = s.tipe;
+          if (ny>=0 && s.papan[ny]) s.papan[ny][nx] = s.tipe;
         }
       }
       bunyi("jatuh");
-
-      // Cek baris penuh - DI SINI BOOM-NYA
       let hapus = 0;
       const papanBaru: any[] = [];
       for (let r=0; r<ROWS; r++) {
-        if (s.papan[r].every((v:any)=>v)) hapus++;
-        else papanBaru.push(s.papan[r]);
+        if (s.papan[r] && s.papan[r].every((v:any)=>v)) hapus++;
+        else if (s.papan[r]) papanBaru.push(s.papan[r]);
       }
       if (hapus>0) {
         while (papanBaru.length < ROWS) papanBaru.unshift(Array(COLS).fill(""));
@@ -136,38 +135,35 @@ export default function Tetris() {
         setSkor(s.skor); setGaris(s.garis);
         const lv = Math.floor(s.garis/10)+1;
         if (lv!==s.level){ s.level=lv; setLevel(lv); setPesan("LEVEL "+lv+"! Makin cepat!"); }
-        // BOOM - 1 baris boom kecil, 2+ baris boom besar
-        if (hapus>=2) { bunyi("boomBesar"); setPesan("BOOM BESAR! 💥 "+hapus+" baris! +"+tambah); }
-        else { bunyi("boom"); setPesan("BOOM! 💥 1 baris penuh! +100"); }
+        if (hapus>=2) { bunyi("boomBesar"); setPesan("BOOM BESAR! "+hapus+" baris! +"+tambah); }
+        else { bunyi("boom"); setPesan("BOOM! 1 baris penuh! +100"); }
       }
-
-      // Blok baru
       const nb = acakBlok();
       s.blok = nb.bentuk; s.tipe = nb.tipe; s.blokX = 3; s.blokY = 0;
       if (nabrak(s.blok, s.blokX, s.blokY)) {
         s.mulai = false; setMulai(false); setKalah(true);
-        setPesan("GAME OVER! 😿 Skor: "+s.skor);
+        setPesan("GAME OVER! Skor: "+s.skor);
         bunyi("kalah");
       }
     };
 
     const gerak = (dx: number) => {
-      const s = S.current; if (!s.mulai) return;
+      const s = S.current; if (!s.mulai || !s.blok) return;
       if (!nabrak(s.blok, s.blokX+dx, s.blokY)) { s.blokX+=dx; bunyi("gerak"); }
     };
     const putar = () => {
-      const s = S.current; if (!s.mulai) return;
+      const s = S.current; if (!s.mulai || !s.blok) return;
       const b = s.blok;
       const putarB = b[0].map((_:any, i:number)=> b.map((row:any)=>row[i]).reverse());
       if (!nabrak(putarB, s.blokX, s.blokY)) { s.blok = putarB; bunyi("putar"); }
     };
     const turun1 = () => {
-      const s = S.current; if (!s.mulai) return;
+      const s = S.current; if (!s.mulai || !s.blok) return;
       if (!nabrak(s.blok, s.blokX, s.blokY+1)) s.blokY++;
       else kunciBlok();
     };
     const jatuhLangsung = () => {
-      const s = S.current; if (!s.mulai) return;
+      const s = S.current; if (!s.mulai || !s.blok) return;
       while (!nabrak(s.blok, s.blokX, s.blokY+1)) s.blokY++;
       kunciBlok();
       bunyi("jatuh");
@@ -184,26 +180,23 @@ export default function Tetris() {
     const loop = () => {
       anim = requestAnimationFrame(loop);
       const s = S.current;
+      if (!s.papan || s.papan.length !== ROWS) s.papan = buatPapanKosong();
       ctx.fillStyle = "#0f172a"; ctx.fillRect(0,0,300,600);
-      // Grid
       ctx.strokeStyle = "rgba(255,255,255,0.08)";
       for(let i=0;i<=COLS;i++){ ctx.beginPath(); ctx.moveTo(i*BS,0); ctx.lineTo(i*BS,600); ctx.stroke(); }
       for(let i=0;i<=ROWS;i++){ ctx.beginPath(); ctx.moveTo(0,i*BS); ctx.lineTo(300,i*BS); ctx.stroke(); }
-      // Papan
       for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-        if(s.papan[r][c]){
+        if(s.papan[r] && s.papan[r][c]){
           ctx.fillStyle = WARNA[s.papan[r][c]];
           ctx.fillRect(c*BS+1, r*BS+1, BS-2, BS-2);
           ctx.fillStyle = "rgba(255,255,255,0.4)";
           ctx.fillRect(c*BS+3, r*BS+3, BS-6, 6);
         }
       }
-      // Blok jalan
       if(s.blok && s.mulai){
         s.frame++;
         const kecepatan = Math.max(8, 50 - (s.level-1)*6);
-        const cepat = s.jatuhCepat ? 3 : kecepatan;
-        if(s.frame % cepat === 0) turun1();
+        if(s.frame % kecepatan === 0) turun1();
         for(let r=0;r<s.blok.length;r++) for(let c=0;c<s.blok[r].length;c++){
           if(s.blok[r][c]){
             const x = (s.blokX+c)*BS, y = (s.blokY+r)*BS;
@@ -214,7 +207,7 @@ export default function Tetris() {
           }
         }
       }
-      if(!s.mulai && !s.papan.length) {
+      if(!s.mulai && !kalah) {
         ctx.fillStyle = "white"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
         ctx.fillText("TARNA AI TETRIS", 150, 280);
         ctx.font = "14px Arial"; ctx.fillText("Pencet MULAI MAIN!", 150, 310);
