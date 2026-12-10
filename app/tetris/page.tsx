@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 
+export const dynamic = "force-dynamic";
+
 const COLS = 10;
 const ROWS = 20;
 
@@ -23,6 +25,9 @@ const COLORS: any = {
   J: "bg-blue-500",
   L: "bg-orange-500",
 };
+
+// Balok awal yang TETAP, bukan acak, biar tidak error prerender
+const BALOK_AWAL = { type: "T", shape: SHAPES.T, x: 3, y: 0 };
 
 function buatBalok() {
   const keys = Object.keys(SHAPES);
@@ -56,7 +61,7 @@ function bunyi(jenis: string) {
 
 export default function TetrisPage() {
   const [board, setBoard] = useState<any[][]>([]);
-  const [piece, setPiece] = useState<any>(buatBalok());
+  const [piece, setPiece] = useState<any>(BALOK_AWAL);
   const [score, setScore] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [over, setOver] = useState(false);
@@ -68,6 +73,8 @@ export default function TetrisPage() {
     const awal: any[][] = [];
     for (let i = 0; i < ROWS; i++) awal.push(Array(COLS).fill(null));
     setBoard(awal);
+    // Baru acak setelah halaman kebuka, ini yang aman
+    setPiece(buatBalok());
   }, []);
 
   const nabrak = (p: any, b: any, dx: number, dy: number) => {
@@ -117,7 +124,6 @@ export default function TetrisPage() {
       if (suaraAktif) bunyi("ledak");
       const tambah = barisPenuh.length * 100;
       setScore((s) => s + tambah);
-      // TULISAN BOOM MUNCUL DI TENGAH
       setTulisanBoom(`💥 BOOM! +${tambah}`);
       setTimeout(() => setTulisanBoom(""), 1000);
       setTimeout(() => {
@@ -194,7 +200,6 @@ export default function TetrisPage() {
             return <div key={i} className={`w-[24px] h-[24px] rounded-[4px] transition-all ${lagiMeledak ? "bg-white scale-110 shadow-[0_0_15px_white]" : c ? COLORS[c] : "bg-white/5"}`} />;
           })}
         </div>
-        {/* TULISAN BOOM DI TENGAH PAPAN */}
         {tulisanBoom && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div className="bg-yellow-400 text-black font-black text-xl px-4 py-2 rounded-full shadow-[0_0_25px_yellow] animate-bounce">
