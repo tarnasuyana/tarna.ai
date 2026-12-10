@@ -46,7 +46,7 @@ export default function Home() {
           💬 Bingung ide? Tanya TARNA AI buat bikin Storyboard cerita atau tanya apa saja boleh →
         </a>
 
-        <p className="text-center text-gray-400 mb-8">generated video TARNA AI dan chat
+        <p className="text-center text-gray-400 mb-8">generated video TARNA AI dan chat</p>
 
         <label className="block mb-2 font-semibold">Prompt Video:</label>
         <textarea
