@@ -1,8 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 
-
-
 const COLS = 10;
 const ROWS = 20;
 
@@ -26,7 +24,6 @@ const COLORS: any = {
   L: "bg-orange-500",
 };
 
-// Balok awal yang TETAP, bukan acak, biar tidak error prerender
 const BALOK_AWAL = { type: "T", shape: SHAPES.T, x: 3, y: 0 };
 
 function buatBalok() {
@@ -73,7 +70,6 @@ export default function TetrisPage() {
     const awal: any[][] = [];
     for (let i = 0; i < ROWS; i++) awal.push(Array(COLS).fill(null));
     setBoard(awal);
-    // Baru acak setelah halaman kebuka, ini yang aman
     setPiece(buatBalok());
   }, []);
 
@@ -184,6 +180,11 @@ export default function TetrisPage() {
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center p-4">
+      {/* TOMBOL BALIK - SUDAH PINDAH KE ATAS, JAUH DARI TOMBOL MAIN */}
+      <div className="w-full max-w-[320px] flex justify-start mb-3">
+        <a href="/" className="bg-white text-black px-4 py-2 rounded-full font-bold text-sm">← Balik ke Tarna</a>
+      </div>
+
       <h1 className="text-2xl font-bold">🎮 TETRIS - TARNA AI</h1>
       <div className="flex gap-3 items-center mt-1 mb-3">
         <p className="text-white/60 text-sm">Skor: {score}</p>
@@ -210,20 +211,20 @@ export default function TetrisPage() {
       </div>
 
       {!playing && (
-        <button onClick={mulai} className="mt-4 bg-purple-600 px-6 py-3 rounded-full font-bold">
+        <button onClick={mulai} className="mt-4 bg-purple-600 px-8 py-4 rounded-full font-bold text-lg">
           {over ? "MAIN LAGI" : "MULAI MAIN"}
         </button>
       )}
       {over && <p className="mt-2 text-red-400 font-bold">GAME OVER!</p>}
 
-      <div className="flex gap-2 mt-4">
-        <button onClick={() => gerak(-1, 0)} className="bg-white/20 px-4 py-3 rounded-xl">←</button>
-        <button onClick={() => gerak(1, 0)} className="bg-white/20 px-4 py-3 rounded-xl">→</button>
-        <button onClick={putar} className="bg-white/20 px-4 py-3 rounded-xl">↻</button>
-        <button onClick={() => gerak(0, 1)} className="bg-white/20 px-4 py-3 rounded-xl">↓</button>
+      {/* TOMBOL MAIN - SUDAH DIPERBESAR, JARAKNYA LEBIH JAUH BIAR TIDAK SALAH PENCET */}
+      <div className="flex gap-3 mt-6">
+        <button onClick={() => gerak(-1, 0)} className="bg-white/20 w-[70px] h-[70px] rounded-2xl text-3xl font-bold active:bg-white/40">←</button>
+        <button onClick={() => gerak(1, 0)} className="bg-white/20 w-[70px] h-[70px] rounded-2xl text-3xl font-bold active:bg-white/40">→</button>
+        <button onClick={putar} className="bg-purple-600 w-[70px] h-[70px] rounded-2xl text-3xl font-bold active:bg-purple-500">↻</button>
+        <button onClick={() => gerak(0, 1)} className="bg-white/20 w-[70px] h-[70px] rounded-2xl text-3xl font-bold active:bg-white/40">↓</button>
       </div>
 
-      <a href="/" className="mt-6 bg-white text-black px-4 py-2 rounded-full font-bold text-sm">← Balik ke Tarna</a>
     </div>
   );
 }
