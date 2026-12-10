@@ -69,12 +69,12 @@ export default function Home() {
           {loading ? "Lagi Bikin Video..." : "Generate Video belum mulai"}
         </button>
 
-        {/* TOMBOL KUCING - BARU, TEPAT DI ATAS TOMBOL TETRIS, WARNA OREN KARENA KUCING OREN */}
+        {/* TOMBOL KUCING 3D - DIPERBAIKI, SEKARANG KE /kucing3d, BUKAN /kucing LAGI */}
         <a
-          href="/kucing"
+          href="/kucing3d"
           className="block w-full mt-4 py-4 bg-orange-500 hover:bg-orange-400 rounded-xl font-bold text-lg text-center text-white shadow-[0_0_20px_rgba(249,115,22,0.5)]"
         >
-          🐱 Main Game Kucing Tarna AI aja dulu
+          🐱 Main Game Kucing Tarna AI 3D aja dulu
         </a>
 
         {/* TOMBOL TETRIS - SUDAH DIPINDAH KE BAWAH GENERATE VIDEO, UKURAN SAMA, WARNA HIJAU */}
