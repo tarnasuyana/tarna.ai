@@ -71,7 +71,7 @@ export default function Home() {
 
         {/* TOMBOL KUCING 3D - DIPERBAIKI, SEKARANG KE /kucing3d, BUKAN /kucing LAGI */}
         <a
-          href="/kucing3d"
+          href="/kucing"
           className="block w-full mt-4 py-4 bg-orange-500 hover:bg-orange-400 rounded-xl font-bold text-lg text-center text-white shadow-[0_0_20px_rgba(249,115,22,0.5)]"
         >
           🐱 Main Game Kucing Tarna AI 3D aja dulu
