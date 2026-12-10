@@ -214,7 +214,7 @@ export default function Home() {
         <div className="mt-8 p-6 bg-zinc-900 rounded-xl text-center text-gray-400">
           Hasil video akan muncul di sini
         </div>
-      </div>
+      </div><a href="/tetris" className="bg-white/10 px-3 py-2 rounded-full text-sm">🎮 Main Tetris</a>
     </div>
   );
 }
