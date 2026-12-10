@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 
-export const dynamic = "force-dynamic";
+
 
 const COLS = 10;
 const ROWS = 20;
