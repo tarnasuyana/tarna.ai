@@ -40,8 +40,8 @@ export default function Home() {
   };
 
   const getAspectClass = () => {
-    if (ratio === "9:16") return "aspect-[9/16] max-h-[520px] w-full sm:w-[300px] mx-auto";
-    if (ratio === "1:1") return "aspect-square max-h-[520px] w-full sm:w-[420px] mx-auto";
+    if (ratio === "9:16") return "aspect-[9/16] max-h-[440px] w-full sm:w-[250px] mx-auto";
+    if (ratio === "1:1") return "aspect-square max-h-[440px] w-full sm:w-[360px] mx-auto";
     return "aspect-[16/9] w-full";
   };
   const getPixelLabel = () => {
@@ -53,13 +53,13 @@ export default function Home() {
   const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex">
-      {/* SIDEBAR - sudah ada avatar logo */}
-      <div className="hidden md:flex flex-col w-60 bg-zinc-950 border-r border-zinc-800 p-4 fixed h-full z-20">
+    <div className="min-h-screen bg-[#0a0a0a] text-white flex overflow-x-hidden w-full max-w-[100vw]">
+      {/* SIDEBAR KIRI - SATU-SATUNYA TEMPAT AKUN GOOGLE */}
+      <div className="hidden md:flex flex-col w-60 bg-zinc-950 border-r border-zinc-800 p-4 fixed h-full z-20 shrink-0">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-black shadow-[0_0_20px_rgba(168,85,247,0.6)]">✨</div>
-          <div>
-            <h2 className="text-xl font-black leading-none">TARNA AI</h2>
+          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-black shrink-0">✨</div>
+          <div className="min-w-0">
+            <h2 className="text-xl font-black leading-none truncate">TARNA AI</h2>
             <p className="text-[11px] text-zinc-400">Video Generator</p>
           </div>
         </div>
@@ -70,7 +70,8 @@ export default function Home() {
         <a href="/dashboard" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📊 Dashboard User</a>
         <a href="/kucing" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🐱 Kucing 3D</a>
         <a href="/tetris" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🎮 Tetris</a>
-        <div className="mt-auto bg-zinc-900 p-4 rounded-xl flex items-center gap-3">
+        {/* AKUN GOOGLE CUMA DI SINI, DI KIRI SAJA */}
+        <div className="mt-auto bg-zinc-900 p-3 rounded-xl flex items-center gap-3 overflow-hidden">
           {user ? (
             avatarUrl ? (
               <img src={avatarUrl} className="w-10 h-10 rounded-full border-2 border-purple-500 object-cover shrink-0" />
@@ -80,38 +81,40 @@ export default function Home() {
           ) : (
             <div className="w-10 h-10 rounded-full bg-zinc-700 flex items-center justify-center shrink-0">👤</div>
           )}
-          <div className="min-w-0">
-            <p className="text-[11px] text-zinc-400">CREDITS</p>
-            <p className="font-bold text-sm">⚡ {20 - chatCount} / 20 Gratis</p>
-            {user ? <p className="text-xs mt-1 truncate">{user.email}</p> : <p className="text-xs mt-1">Belum login</p>}
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] text-zinc-400">CREDITS ⚡ {20 - chatCount} / 20</p>
+            {user ? <p className="text-xs truncate">{user.email}</p> : <p className="text-xs">Belum login</p>}
+            {user && <button onClick={logout} className="text-xs text-red-400 mt-1">Logout</button>}
           </div>
         </div>
       </div>
 
-      <div className="flex-1 md:ml-60">
-        <div className="flex justify-between items-center px-4 md:px-8 py-4 border-b border-zinc-800">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden bg-zinc-800 px-3 py-2 rounded-lg text-xl">☰</button>
-            <span className="font-bold">Generate video</span>
+      <div className="flex-1 md:ml-60 min-w-0 w-full overflow-x-hidden">
+        {/* HEADER - SUDAH TIDAK ADA AVATAR LAGI DI KANAN, CUMA TOMBOL LOGIN / LOGOUT */}
+        <div className="flex justify-between items-center px-4 py-4 border-b border-zinc-800 w-full overflow-hidden">
+          <div className="flex items-center gap-3 min-w-0">
+            <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden bg-zinc-800 px-3 py-2 rounded-lg text-xl shrink-0">☰</button>
+            <span className="font-bold truncate">Generate video</span>
           </div>
-          {/* HEADER KANAN - sudah ada avatar user */}
-          {user ? (
-            <div className="flex gap-2 items-center">
-              {avatarUrl ? (
-                <img src={avatarUrl} className="w-9 h-9 rounded-full border-2 border-purple-500 object-cover" />
-              ) : (
-                <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold">{user.email?.[0]?.toUpperCase()}</div>
-              )}
-              <span className="text-sm text-zinc-400 hidden sm:block">{user.email} | {chatCount}/20</span>
-              <button onClick={logout} className="bg-zinc-800 px-4 py-2 rounded-full text-sm font-bold">Logout</button>
-            </div>
+          {!user ? (
+            <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold shrink-0">Login dengan Google</button>
           ) : (
-            <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold">Login dengan Google</button>
+            <span className="text-xs text-zinc-400 shrink-0 md:hidden">{chatCount}/20</span>
           )}
         </div>
 
         {menuOpen && (
-          <div className="md:hidden mx-4 mt-3 bg-zinc-900 border border-zinc-700 rounded-2xl p-3">
+          <div className="md:hidden mx-4 mt-3 bg-zinc-900 border border-zinc-700 rounded-2xl p-3 overflow-hidden">
+            {/* DI HP, AKUN JUGA CUMA 1 DI ATAS MENU */}
+            {user ? (
+              <div className="flex items-center gap-3 px-2 py-2 mb-2 border-b border-zinc-800">
+                {avatarUrl ? <img src={avatarUrl} className="w-9 h-9 rounded-full border-2 border-purple-500 object-cover" /> : <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold">{user.email?.[0]?.toUpperCase()}</div>}
+                <p className="text-sm truncate flex-1">{user.email}</p>
+                <button onClick={logout} className="text-xs text-red-400">Logout</button>
+              </div>
+            ) : (
+              <button onClick={loginGoogle} className="w-full py-3 bg-white text-black rounded-xl font-bold mb-2">Login dengan Google</button>
+            )}
             <a href="/" className="block px-4 py-3 rounded-xl bg-zinc-800 font-semibold">🏠 Beranda</a>
             <a href="/chat" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">💬 Chat TARNA AI</a>
             <a href="/dashboard" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">📊 Dashboard User</a>
@@ -120,21 +123,22 @@ export default function Home() {
           </div>
         )}
 
-        <div className="mx-4 md:mx-8 mt-4 rounded-[18px] p-[3px] bg-gradient-to-r from-red-500 via-yellow-400 via-green-400 via-blue-600 via-purple-600 to-pink-500">
-          <div className="bg-[#fffbe6] rounded-[15px] py-2 overflow-hidden whitespace-nowrap">
-            <div className="inline-block animate-[jalanTeks_26s_linear_infinite] font-black text-[20px]">
+        {/* TULISAN BERJALAN - SUDAH DIPERBAIKI BIAR TIDAK BISA DIGESER */}
+        <div className="mx-4 mt-4 rounded-[18px] p-[3px] bg-gradient-to-r from-red-500 via-yellow-400 via-green-400 via-blue-600 via-purple-600 to-pink-500 overflow-hidden max-w-full">
+          <div className="bg-[#fffbe6] rounded-[15px] py-2 overflow-hidden whitespace-nowrap w-full">
+            <div className="inline-block animate-[jalanTeks_26s_linear_infinite] font-black text-[16px] will-change-transform">
               <span className="text-red-600">Maaf, generated video tarna ai belum bisa dipakai, karena belum ada modal dan masih proses pengembangan. Silakan chat Tarna AI saja dulu, ya! 🙏&nbsp;&nbsp;&nbsp;</span>
             </div>
           </div>
         </div>
-        <style>{`@keyframes jalanTeks { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }`}</style>
+        <style>{`@keyframes jalanTeks { 0% { transform: translateX(30%); } 100% { transform: translateX(-100%); } }`}</style>
 
-        <div className="flex flex-col lg:flex-row gap-6 px-4 md:px-8 py-6">
-          <div className="w-full lg:w-[380px] shrink-0">
+        <div className="flex flex-col lg:flex-row gap-5 px-4 py-5 w-full max-w-full overflow-hidden">
+          <div className="w-full lg:w-[360px] shrink-0 min-w-0">
             <h1 className="text-3xl font-black leading-tight mb-2">TARNA AI<br/>Video Generator</h1>
             <p className="text-zinc-400 text-sm mb-6">Tulis ide video kamu, TARNA AI bantu buatkan videonya.</p>
             <label className="block mb-2 font-semibold text-sm">Prompt Video:</label>
-            <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Contoh: Kucing oren main bola di pantai saat sunset..." className="w-full h-28 p-4 rounded-2xl bg-zinc-900 border border-zinc-700 outline-none" />
+            <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Contoh: Kucing oren main bola di pantai saat sunset..." className="w-full h-28 p-4 rounded-2xl bg-zinc-900 border border-zinc-700 outline-none resize-none" />
 
             <label className="block mt-5 mb-2 font-semibold text-sm">📐 Rasio / Aspect Ratio:</label>
             <div className="flex gap-2">
@@ -165,38 +169,35 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex-1">
-            <div className="relative rounded-[24px] p-[6px] bg-gradient-to-br from-zinc-700 via-zinc-900 to-zinc-700 shadow-[0_20px_60px_rgba(0,0,0,0.8)]">
-              <div className={`relative rounded-[18px] overflow-hidden bg-zinc-900 flex items-center justify-center ${getAspectClass()}`}>
+          {/* PIGURA - SUDAH DIKECILKAN, TIDAK TERLALU BESAR LAGI */}
+          <div className="flex-1 min-w-0 w-full">
+            <div className="relative rounded-[20px] p-[4px] bg-gradient-to-br from-zinc-700 via-zinc-900 to-zinc-700 shadow-[0_10px_30px_rgba(0,0,0,0.6)] max-w-[520px] mx-auto lg:mx-0">
+              <div className={`relative rounded-[16px] overflow-hidden bg-zinc-900 flex items-center justify-center ${getAspectClass()}`}>
                 <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute inset-3 border border-white/20 rounded-[14px]"></div>
-                  <div className="absolute inset-6 border border-dashed border-white/10 rounded-[10px]"></div>
+                  <div className="absolute inset-2 border border-white/20 rounded-[12px]"></div>
+                  <div className="absolute inset-4 border border-dashed border-white/10 rounded-[10px]"></div>
                   <div className="absolute left-1/3 top-0 bottom-0 w-px bg-white/10"></div>
                   <div className="absolute left-2/3 top-0 bottom-0 w-px bg-white/10"></div>
                   <div className="absolute top-1/3 left-0 right-0 h-px bg-white/10"></div>
                   <div className="absolute top-2/3 left-0 right-0 h-px bg-white/10"></div>
-                  <div className="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-purple-500"></div>
-                  <div className="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-purple-500"></div>
-                  <div className="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-purple-500"></div>
-                  <div className="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-purple-500"></div>
                 </div>
-                <div className="text-center px-6 relative z-10">
-                  <div className="text-6xl mb-3">🎬</div>
-                  <p className="font-bold text-lg">Preview Video Kamu</p>
-                  <p className="text-zinc-400 text-sm mt-1">{ratio} • {resolution}p • {getPixelLabel()} px</p>
-                  {prompt && <p className="mt-4 bg-black/60 px-4 py-2 rounded-full text-xs inline-block">“{prompt.slice(0, 60)}...”</p>}
-                  {loading && <p className="mt-3 text-purple-400 font-bold animate-pulse">Lagi Bikin Video...</p>}
+                <div className="text-center px-4 relative z-10">
+                  <div className="text-5xl mb-2">🎬</div>
+                  <p className="font-bold">Preview Video Kamu</p>
+                  <p className="text-zinc-400 text-xs mt-1">{ratio} • {resolution}p • {getPixelLabel()} px</p>
+                  {prompt && <p className="mt-3 bg-black/60 px-3 py-1.5 rounded-full text-[11px] inline-block max-w-full truncate">“{prompt.slice(0, 50)}...”</p>}
+                  {loading && <p className="mt-2 text-purple-400 font-bold animate-pulse text-sm">Lagi Bikin Video...</p>}
                 </div>
-                <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center z-10">
-                  <span className="bg-black/70 px-3 py-1 rounded-full text-xs">⏱ {duration} Detik</span>
-                  <span className="bg-black/70 px-3 py-1 rounded-full text-xs">{ratio} • {resolution}p</span>
+                <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center z-10">
+                  <span className="bg-black/70 px-2 py-1 rounded-full text-[11px]">⏱ {duration} Detik</span>
+                  <span className="bg-black/70 px-2 py-1 rounded-full text-[11px]">{ratio} • {resolution}p</span>
                 </div>
               </div>
             </div>
-            <div className="flex gap-3 mt-4">
-              <button className="flex-1 py-3 bg-zinc-900 rounded-full text-sm font-bold">🔄 Buat Lagi</button>
-              <button className="flex-1 py-3 bg-zinc-900 rounded-full text-sm font-bold">⬇ Download</button>
-              <button className="flex-1 py-3 bg-white text-black rounded-full text-sm font-bold">↗ Bagikan</button>
+            <div className="flex gap-2 mt-3 max-w-[520px] mx-auto lg:mx-0">
+              <button className="flex-1 py-2.5 bg-zinc-900 rounded-full text-xs font-bold">🔄 Buat Lagi</button>
+              <button className="flex-1 py-2.5 bg-zinc-900 rounded-full text-xs font-bold">⬇ Download</button>
+              <button className="flex-1 py-2.5 bg-white text-black rounded-full text-xs font-bold">↗ Bagikan</button>
             </div>
           </div>
         </div>
