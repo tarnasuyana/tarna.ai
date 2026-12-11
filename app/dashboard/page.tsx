@@ -10,7 +10,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) router.push("/login")
+      if (!data.user) router.push("/")
       else setUser(data.user)
       setLoading(false)
     })
@@ -25,11 +25,11 @@ export default function Dashboard() {
         <p className="text-zinc-400 mb-6">Halo, {user?.email}</p>
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5">
           <h2 className="font-bold mb-2">Mulai Chat Baru</h2>
-          <button onClick={() => router.push("/")} className="bg-white text-black px-4 py-2 rounded-full font-semibold">
+          <button onClick={() => router.push("/chat")} className="bg-white text-black px-4 py-2 rounded-full font-semibold">
             Buka Chat →
           </button>
         </div>
-        <button onClick={async () => { await supabase.auth.signOut(); router.push("/login") }} className="mt-6 text-red-400 text-sm">
+        <button onClick={async () => { await supabase.auth.signOut(); router.push("/") }} className="mt-6 text-red-400 text-sm">
           Logout
         </button>
       </div>
