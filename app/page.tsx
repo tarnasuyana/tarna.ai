@@ -15,7 +15,20 @@ export default function Home() {
       setPrompt(saved);
       localStorage.removeItem("videoPrompt");
     }
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+
+    // --- INI YANG BARU: CATAT EMAIL PENGUNJUNG ---
+    const logVisit = async (email: string | null) => {
+      await supabase.from("visitor_logs").insert({
+        email: email || "pengunjung tanpa login",
+        page: "home",
+      });
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      const u = data.session?.user ?? null;
+      setUser(u);
+      logVisit(u?.email || null);
+    });
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null);
     });
