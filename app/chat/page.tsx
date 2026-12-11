@@ -8,18 +8,19 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [token, setToken] = useState(0); // BARU - token dari Supabase
+  const [token, setToken] = useState(0);
   const [messages, setMessages] = useState([
     { role: "assistant", text: "Halo! Saya TARNA AI. Tulis ide video kamu, saya bantu buatkan storyboard dan prompt videonya, atau buat tanya tanya apa aja boleh." },
   ]);
 
   const fetchToken = async (email: string) => {
     const { data } = await supabase.from("user_tokens").select("total_token").eq("email", email).single();
-    if (data) setToken(data.total_token);
-    else {
-      // Kalau user baru belum ada baris token, buatkan 0
-      await supabase.from("user_tokens").insert({ email, total_token: 0 });
-      setToken(0);
+    if (data) {
+      setToken(data.total_token);
+    } else {
+      // USER BARU - KASIH 20 GRATIS, BUKAN 0 LAGI!
+      await supabase.from("user_tokens").insert({ email, total_token: 20 });
+      setToken(20);
     }
   };
 
@@ -69,9 +70,8 @@ export default function ChatPage() {
       alert("Login dengan Google dulu ya!");
       return;
     }
-    // ✅ CEK TOKEN - BUKAN LAGI 20/20
     if (token < 1) {
-      alert("Token kamu habis (0 Token). Beli token dulu ya di /beli biar bisa chat lagi!");
+      alert("Token kamu habis (0 Token). Beli token dulu ya di /beli biar bisa chat lagi! Kamu dapat 20 gratis pas pertama login.");
       return;
     }
     setInput("");
@@ -89,14 +89,11 @@ export default function ChatPage() {
 
       setMessages((prev) => [...prev, { role: "assistant", text: data.reply }]);
 
-      // ✅ POTONG TOKEN HANYA KALAU AI BERHASIL JAWAB
       const newToken = token - 1;
       const { error } = await supabase.from("user_tokens").update({ total_token: newToken }).eq("email", user.email);
       if (!error) setToken(newToken);
-      // Kalau update gagal, token tidak dipotong di layar, tapi chat tetap dapat jawaban - pengunjung tidak rugi
 
     } catch {
-      // ❌ KALAU GAGAL, TOKEN TIDAK DIPOTONG
       setMessages((prev) => [...prev, { role: "assistant", text: "Maaf, koneksi gagal. Coba lagi. Token kamu TIDAK dipotong." }]);
     }
     setLoading(false);
@@ -118,7 +115,6 @@ export default function ChatPage() {
 
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginTop: 16 }}>TARNA AI - Chat</h1>
 
-      {/* BANNER TOKEN - BARU */}
       {user && (
         <div style={{ marginTop: 12, background: "linear-gradient(to right, #7c3aed, #2563eb)", padding: 12, borderRadius: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontWeight: "bold", fontSize: 14 }}>🪙 Token Kamu: {token} &nbsp;<span style={{ fontWeight: "normal", fontSize: 12, opacity: 0.85 }}>(1 Chat = 1 Token)</span></span>
@@ -128,7 +124,7 @@ export default function ChatPage() {
 
       {!user && authChecked && (
         <p style={{ marginTop: 10, background: "#27272a", padding: 12, borderRadius: 12, fontSize: 14 }}>
-          Login dengan Google dulu ya biar bisa chat. 1 Chat = 1 Token.
+          Login dengan Google dulu ya biar bisa chat. Kamu dapat 20 Token Gratis pas pertama login! 1 Chat = 1 Token.
         </p>
       )}
       {!authChecked && (
