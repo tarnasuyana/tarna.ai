@@ -1,10 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
+import { supabase } from "../src/lib/supabase";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
   const [duration, setDuration] = useState("5");
   const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [chatCount, setChatCount] = useState(0);
 
   useEffect(() => {
     const saved = localStorage.getItem("videoPrompt");
@@ -12,13 +15,39 @@ export default function Home() {
       setPrompt(saved);
       localStorage.removeItem("videoPrompt");
     }
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => listener.subscription.unsubscribe();
   }, []);
 
+  const loginGoogle = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+  };
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  };
+
   const handleGenerate = () => {
+    if (!user) {
+      alert("Login dengan Google dulu ya!");
+      return;
+    }
+    if (chatCount >= 20) {
+      alert("Jatah gratis kamu habis (20/20). Besok lagi ya!");
+      return;
+    }
     if (!prompt) {
       alert("Isi prompt dulu!");
       return;
     }
+    setChatCount((c) => c + 1);
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -29,6 +58,20 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-black text-white p-6">
       <div className="max-w-2xl mx-auto">
+        {/* LOGIN HEADER */}
+        <div className="flex justify-end items-center gap-3 mb-4">
+          {user ? (
+            <>
+              <span className="text-sm text-gray-300">Hi, {user.email} | {chatCount}/20</span>
+              <button onClick={logout} className="bg-zinc-800 px-4 py-2 rounded-lg text-sm font-bold">Logout</button>
+            </>
+          ) : (
+            <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-lg text-sm font-bold">
+              Login dengan Google
+            </button>
+          )}
+        </div>
+
         <h4 className="text-4xl font-bold text-center mb-2">TARNA AI Video Generator dan chat</h4>
 
         {/* TULISAN BERJALAN - VERSI RINGAN, TANPA KEMBANG API */}
