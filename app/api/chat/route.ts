@@ -100,7 +100,7 @@ export async function POST(req: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "meta-llama/llama-4-maverick-17b-128e-instruct",
+        model: "llama-3.3-70b-versatile",
         messages: [
           { role: "system", content: `${ATURAN_TARNA}\n\n${ATURAN_MAGI2} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` },
           ...pesanHemat,
