@@ -89,7 +89,7 @@ export async function POST(req: Request) {
 
     const teksBawah = isiTerakhir.toLowerCase();
     const isMagi2 = teksBawah.includes("magi 2") || teksBawah.includes("magi2") || teksBawah.includes("storyboard") || teksBawah.includes("bikin video") || teksBawah.includes("ide video") || teksBawah.includes("rancangan gambar") || teksBawah.includes("naskah");
-    const maxToken = isMagi2 ? 3500 : 600;
+    const maxToken = isMagi2 ? 8000 : 1000;
 
     const pesanHemat = messages.slice(-5);
 
@@ -106,8 +106,9 @@ export async function POST(req: Request) {
           ...pesanHemat,
         ],
         max_tokens: maxToken,
-        temperature: 0.7,
-        top_p: 0.9,
+temperature: 0.7,
+top_p: 0.9,
+reasoning_effort: "low",
       }),
     });
 
