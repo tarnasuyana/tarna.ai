@@ -10,9 +10,9 @@ export default function BeliToken() {
   const [sudahKirim, setSudahKirim] = useState(false);
   const [tersalin, setTersalin] = useState(false);
 
-  // GANTI 2 INI SAJA DENGAN DATA SEABANK KAMU
-  const NO_SEABANK = "[901229883060]";
-  const NAMA_SEABANK = "[Tarna suyana]";
+  // SUDAH DIISI - JANGAN DIUBAH LAGI
+  const NO_SEABANK = "901229883060";
+  const NAMA_SEABANK = "TARNA SUYANA";
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
@@ -89,7 +89,6 @@ export default function BeliToken() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex overflow-x-hidden w-full max-w-[100vw]">
-      {/* SIDEBAR KIRI */}
       <div className="hidden md:flex flex-col w-60 bg-zinc-950 border-r border-zinc-800 p-4 fixed h-full z-20 shrink-0">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-black shrink-0">✨</div>
@@ -128,7 +127,6 @@ export default function BeliToken() {
           <h1 className="text-3xl font-black text-center">Beli Token TARNA AI</h1>
           <p className="text-center text-zinc-400 text-sm mt-2">1 Token = 1x Chat • 1 Video 5 detik = 25 Token • 10 detik = 50 Token • 15 detik = 75 Token • 30 detik = 150 Token</p>
 
-          {/* 3 PILIHAN PAKET */}
           <div className="grid md:grid-cols-3 gap-4 mt-6">
             {paket.map((p) => (
               <button key={p.id} onClick={() => setSelected(p.id)} className={`text-left rounded-3xl border-2 p-5 relative ${p.warna} ${selected === p.id ? "ring-2 ring-purple-500" : ""}`}>
@@ -147,20 +145,18 @@ export default function BeliToken() {
             ))}
           </div>
 
-          {/* CARA BAYAR MANUAL - TANPA QR, PAKAI NOMOR REKENING */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 mt-6">
             <h2 className="font-black text-lg">Cara Bayar - {pilih.token} Token = {pilih.hargaText}</h2>
-            <p className="text-xs text-yellow-400 mt-1">payment gateway dalam pengembangan, jadi pakai transfer nomor rekening saja.</p>
+            <p className="text-xs text-yellow-400 mt-1">Payment gateway dalam pengembangan, jadi pakai transfer nomor rekening saja.</p>
             <div className="grid md:grid-cols-2 gap-5 mt-4">
-              {/* KIRI: NOMOR REKENING */}
               <div>
                 <p className="text-sm font-bold mb-2">1. Transfer Manual ke SeaBank:</p>
                 <div className="bg-white text-black rounded-2xl p-4">
                   <p className="text-xs text-zinc-500 text-center">TRANSFER KE REKENING INI</p>
                   <p className="font-black text-center mt-2 text-lg">SeaBank</p>
-                  <p className="text-center text-sm">a.n. {TARNA SUYANA}</p>
+                  <p className="text-center text-sm">a.n. {NAMA_SEABANK}</p>
                   <div className="flex items-center justify-center gap-2 mt-3 bg-zinc-100 rounded-xl py-3 px-3">
-                    <span className="text-xl font-black tracking-wider">{901229883060}</span>
+                    <span className="text-xl font-black tracking-wider">{NO_SEABANK}</span>
                     <button onClick={salinNomor} className="bg-purple-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shrink-0">{tersalin ? "✓ Tersalin!" : "Salin"}</button>
                   </div>
                   <p className="text-center text-sm font-bold text-purple-700 mt-3">Nominal: {pilih.hargaText}</p>
@@ -170,7 +166,6 @@ export default function BeliToken() {
                 <p className="text-xs text-zinc-400 mt-2">2. Screenshot bukti transfer-nya, upload di kanan.</p>
               </div>
 
-              {/* KANAN: UPLOAD BUKTI */}
               <div>
                 <p className="text-sm font-bold mb-2">3. Upload Bukti Transfer:</p>
                 <label className="block border-2 border-dashed border-zinc-700 rounded-2xl h-48 flex flex-col items-center justify-center cursor-pointer overflow-hidden bg-zinc-950">
