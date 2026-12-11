@@ -3,15 +3,67 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "../../src/lib/supabase";
 
+type Mode = 'ide-tiktok' | 'affiliate' | 'musik';
+
+const MODES: Record<Mode, { label: string; desc: string; placeholder: string; examples: string[]; system: string }> = {
+  'ide-tiktok': {
+    label: '🎬 Ide Konten TikTok',
+    desc: 'Tulis niche kamu, contoh: kucing, skincare, jualan baju',
+    placeholder: 'Tulis niche kamu... contoh: kucing lucu',
+    examples: ['Kucing lucu', 'Skincare murah', 'Ide jualan baju'],
+    system: `Kamu adalah ahli konten TikTok Indonesia. Tugasmu: buatkan 5 ide konten TikTok yang berpotensi FYP.
+Format jawaban HARUS seperti ini:
+1. JUDUL: ...
+HOOK 3 DETIK: ...
+SCRIPT 30 DETIK: ...
+CAPTION + HASHTAG: ...
+Kenapa FYP: ...
+Gunakan bahasa Indonesia gaul, singkat, to-the-point. Jangan basa-basi.`,
+  },
+  'affiliate': {
+    label: '🛒 Script Affiliate Shop',
+    desc: 'Tulis produk kamu, contoh: serum vitamin C harga 50rb',
+    placeholder: 'Tulis produk kamu... contoh: serum vitamin C',
+    examples: ['Serum vitamin C 50rb', 'Baju oversize', 'Jam tangan pria'],
+    system: `Kamu adalah ahli affiliate Shopee / TikTok Shop Indonesia. Tugasmu: buatkan script video jualan yang tidak terasa jualan.
+Format jawaban HARUS seperti ini:
+HOOK: ...
+MASALAH: ...
+SOLUSI (Produk): ...
+CTA: ...
+3 VARIASI HOOK LAIN: ...
+SCRIPT 30 DETIK LENGKAP: ...
+Gunakan bahasa Indonesia sehari-hari, seperti ngomong ke teman. Fokus ke manfaat, bukan fitur.`,
+  },
+  'musik': {
+    label: '🎵 Lirik + Prompt Musik',
+    desc: 'Tulis tema lagu, contoh: galau ditinggal pacar, beat koplo',
+    placeholder: 'Tulis tema lagu... contoh: galau, beat koplo',
+    examples: ['Galau ditinggal pacar', 'Semangat pagi koplo', 'Cinta anak SMA'],
+    system: `Kamu adalah pencipta lagu Indonesia. Tugasmu: buatkan lirik lagu + prompt untuk Suno AI / Udio.
+Format jawaban HARUS seperti ini:
+JUDUL LAGU: ...
+LIRIK LENGKAP:
+[Verse 1]
+...
+[Chorus]
+...
+PROMPT SUNO (Copy Paste ini ke Suno):
+[genre, mood, tempo, instrumen, vokal pria/wanita]
+Gunakan bahasa Indonesia yang mudah diingat dan enak dinyanyikan.`,
+  },
+};
+
 export default function ChatPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [token, setToken] = useState(0);
-  const [guestCount, setGuestCount] = useState(0); // BARU - hitung chat tamu
+  const [guestCount, setGuestCount] = useState(0);
+  const [mode, setMode] = useState<Mode>('ide-tiktok');
   const [messages, setMessages] = useState([
-    { role: "assistant", text: "Halo! Saya TARNA AI. Tulis ide video kamu, saya bantu buatkan storyboard dan prompt videonya, atau buat tanya tanya apa aja boleh." },
+    { role: "assistant", text: "Halo! Saya TARNA AI. Pilih dulu mau bikin apa di atas 👆\n\n🎬 Ide Konten TikTok - buat 5 ide FYP\n🛒 Script Affiliate - buat script jualan Shopee / TikTok Shop\n🎵 Lirik + Musik - buat lirik + prompt Suno\n\nTinggal ketik niche / produk / tema lagu kamu!" },
   ]);
 
   const fetchToken = async (email: string) => {
@@ -25,9 +77,13 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
-    // BACA SISA CHAT GRATIS TAMU DARI HP PENGUNJUNG
     const sisa = Number(localStorage.getItem("tarna_guest_chat") || "0");
     setGuestCount(sisa);
+
+    // Baca mode dari URL ?mode=affiliate / ?mode=musik
+    const params = new URLSearchParams(window.location.search);
+    const m = params.get("mode") as Mode;
+    if (m && MODES[m]) setMode(m);
 
     const logVisit = async (email: string | null) => {
       await supabase.from("visitor_logs").insert({
@@ -66,10 +122,19 @@ export default function ChatPage() {
     setToken(0);
   };
 
-  async function send() {
-    const text = input.trim();
+  // Ganti mode = reset chat biar tidak nyampur
+  const changeMode = (newMode: Mode) => {
+    if (newMode === mode) return;
+    setMode(newMode);
+    setMessages([{ role: "assistant", text: `Siap! Mode ${MODES[newMode].label} aktif.\n\n${MODES[newMode].desc}\n\nCoba ketik sekarang, atau klik contoh di bawah 👇` }]);
+  };
+
+  async function send(customText?: string) {
+    const text = (customText || input).trim();
     if (!text || loading) return;
     if (!authChecked) return;
+
+    const systemPrompt = MODES[mode].system;
 
     // JALUR TAMU - BELUM LOGIN, GRATIS 3x
     if (!user) {
@@ -85,12 +150,11 @@ export default function ChatPage() {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: newMessages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })) }),
+          body: JSON.stringify({ messages: [{ role: "system", content: systemPrompt }, ...newMessages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))] }),
         });
         const data = await res.json();
         if (!data.reply) throw new Error("No reply");
         setMessages((prev) => [...prev, { role: "assistant", text: data.reply }]);
-        // TAMBAH HITUNGAN TAMU
         const baru = guestCount + 1;
         setGuestCount(baru);
         localStorage.setItem("tarna_guest_chat", String(baru));
@@ -114,7 +178,7 @@ export default function ChatPage() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })) }),
+        body: JSON.stringify({ messages: [{ role: "system", content: systemPrompt }, ...newMessages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))] }),
       });
       const data = await res.json();
       if (!data.reply) throw new Error("No reply");
@@ -156,6 +220,39 @@ export default function ChatPage() {
         </div>
       )}
 
+      {/* === 3 TOMBOL MODE BARU === */}
+      <div style={{ display: "flex", gap: 8, marginTop: 16, overflowX: "auto", paddingBottom: 4 }}>
+        {(Object.keys(MODES) as Mode[]).map((key) => (
+          <button
+            key={key}
+            onClick={() => changeMode(key)}
+            style={{
+              background: mode === key ? "#7c3aed" : "#27272a",
+              color: "white",
+              padding: "10px 14px",
+              borderRadius: 999,
+              border: mode === key ? "2px solid #a78bfa" : "1px solid #3f3f46",
+              fontWeight: "bold",
+              fontSize: 13,
+              whiteSpace: "nowrap",
+              cursor: "pointer",
+            }}
+          >
+            {MODES[key].label}
+          </button>
+        ))}
+      </div>
+      <p style={{ marginTop: 8, fontSize: 13, color: "#a1a1aa" }}>{MODES[mode].desc}</p>
+
+      {/* Contoh cepat, tinggal klik */}
+      <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+        {MODES[mode].examples.map((ex) => (
+          <button key={ex} onClick={() => send(ex)} style={{ background: "#1c1c1e", color: "#e4e4e7", padding: "6px 12px", borderRadius: 999, border: "1px solid #3f3f46", fontSize: 12, cursor: "pointer" }}>
+            Coba: {ex} →
+          </button>
+        ))}
+      </div>
+
       {!authChecked && (
         <p style={{ marginTop: 10, fontSize: 14, color: "#a1a1aa" }}>Mengecek login...</p>
       )}
@@ -168,8 +265,8 @@ export default function ChatPage() {
         {loading && <div style={{ background: "#27272a", padding: "12px 16px", borderRadius: 16, alignSelf: "flex-start" }}>TARNA AI sedang mengetik...</div>}
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder={!user ? (guestCount >= 3 ? "Gratis habis, login untuk dapat 20 Token..." : `Chat gratis tamu... Sisa ${3 - guestCount}x`) : (token < 1 ? "Token habis, beli dulu ya..." : "Tulis ide video kamu... (1 Token)")} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#27272a", color: "white", border: "none" }} />
-        <button onClick={send} disabled={!authChecked} style={{ background: "#7c3aed", color: "white", padding: "14px 20px", borderRadius: 12, border: "none", fontWeight: "bold" }}>{loading ? "..." : !user ? `Kirim (Gratis ${3 - guestCount}x)` : "Kirim (1 Token)"}</button>
+        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder={!user ? (guestCount >= 3 ? "Gratis habis, login untuk dapat 20 Token..." : `Chat gratis tamu... Sisa ${3 - guestCount}x`) : (token < 1 ? "Token habis, beli dulu ya..." : MODES[mode].placeholder)} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#27272a", color: "white", border: "none" }} />
+        <button onClick={() => send()} disabled={!authChecked} style={{ background: "#7c3aed", color: "white", padding: "14px 20px", borderRadius: 12, border: "none", fontWeight: "bold" }}>{loading ? "..." : !user ? `Kirim (Gratis ${3 - guestCount}x)` : "Kirim (1 Token)"}</button>
       </div>
       {!user && guestCount >= 3 && (
         <p style={{ marginTop: 10, fontSize: 13, color: "#facc15" }}>⚠️ Gratis 3x kamu sudah habis. <button onClick={loginGoogle} style={{ color: "#facc15", fontWeight: "bold", background: "none", border: "none", textDecoration: "underline", cursor: "pointer" }}>Login dengan Google</button> biar dapat 20 Token Gratis!</p>
