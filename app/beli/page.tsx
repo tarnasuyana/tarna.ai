@@ -11,8 +11,8 @@ export default function BeliToken() {
   const [tersalin, setTersalin] = useState(false);
 
   // GANTI 2 INI SAJA DENGAN DATA SEABANK KAMU
-  const NO_SEABANK = "[NOMOR SEABANK KAMU]";
-  const NAMA_SEABANK = "[NAMA KAMU DI SEABANK]";
+  const NO_SEABANK = "[901229883060]";
+  const NAMA_SEABANK = "[Tarna suyana]";
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
