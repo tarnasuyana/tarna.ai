@@ -7,15 +7,20 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [chatCount, setChatCount] = useState(0);
   const [messages, setMessages] = useState([
     { role: "assistant", text: "Halo! Saya TARNA AI. Tulis ide video kamu, saya bantu buatkan storyboard dan prompt videonya,atau buat tanya tanya apa aja boleh." },
   ]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+      setAuthChecked(true);
+    });
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null);
+      setAuthChecked(true);
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -23,7 +28,7 @@ export default function ChatPage() {
   const loginGoogle = async () => {
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: window.location.origin + "/chat" },
     });
   };
 
@@ -35,6 +40,7 @@ export default function ChatPage() {
   async function send() {
     const text = input.trim();
     if (!text || loading) return;
+    if (!authChecked) return;
     if (!user) {
       alert("Login dengan Google dulu ya!");
       return;
@@ -77,10 +83,13 @@ export default function ChatPage() {
       </div>
 
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginTop: 16 }}>TARNA AI - Chat</h1>
-      {!user && (
+      {!user && authChecked && (
         <p style={{ marginTop: 10, background: "#27272a", padding: 12, borderRadius: 12, fontSize: 14 }}>
           Login dengan Google dulu ya biar bisa chat. Gratis 20 chat.
         </p>
+      )}
+      {!authChecked && (
+        <p style={{ marginTop: 10, fontSize: 14, color: "#a1a1aa" }}>Mengecek login...</p>
       )}
       <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 12 }}>
         {messages.map((msg, i) => (
@@ -91,8 +100,8 @@ export default function ChatPage() {
         {loading && <div style={{ background: "#27272a", padding: "12px 16px", borderRadius: 16, alignSelf: "flex-start" }}>TARNA AI sedang mengetik...</div>}
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder="Tulis ide video kamu..." style={{ flex: 1, padding: 14, borderRadius: 12, background: "#27272a", color: "white", border: "none" }} />
-        <button onClick={send} style={{ background: "#7c3aed", color: "white", padding: "14px 20px", borderRadius: 12, border: "none", fontWeight: "bold" }}>{loading ? "..." : "Kirim"}</button>
+        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder={user ? "Tulis ide video kamu..." : "Login dulu untuk chat..."} disabled={!user} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#27272a", color: "white", border: "none", opacity: !user ? 0.5 : 1 }} />
+        <button onClick={send} disabled={!user || !authChecked} style={{ background: !user ? "#525252" : "#7c3aed", color: "white", padding: "14px 20px", borderRadius: 12, border: "none", fontWeight: "bold", opacity: !user ? 0.5 : 1 }}>{loading ? "..." : "Kirim"}</button>
       </div>
     </div>
   );
