@@ -60,6 +60,22 @@ export default function BeliToken() {
         status: "menunggu",
       });
       if (insertError) throw insertError;
+
+      // KIRIM NOTIF EMAIL KE ADMIN - BARU!
+      try {
+        await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nama: `PEMBAYARAN BARU - ${user.email}`,
+            email: user.email,
+            pesan: `Ada bukti transfer baru!\n\nEmail Pembeli: ${user.email}\nPaket: ${pilih.token} Token - ${pilih.hargaText}\nHarga: ${pilih.harga}\nBukti Foto: ${urlData.publicUrl}\n\nCek di Supabase > payment_proofs untuk verifikasi.`,
+          }),
+        });
+      } catch (e) {
+        console.log("Notif email gagal, tapi bukti sudah tersimpan", e);
+      }
+
       setSudahKirim(true);
       alert("✅ Bukti terkirim! Admin akan cek max 1x24 jam.");
     } catch (err: any) {
