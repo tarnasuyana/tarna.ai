@@ -50,10 +50,19 @@ export default function Home() {
     return ratio === "9:16" ? "720 x 1280" : ratio === "1:1" ? "720 x 720" : "1280 x 720";
   };
 
+  const avatarUrl = user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex">
+      {/* SIDEBAR - sudah ada avatar logo */}
       <div className="hidden md:flex flex-col w-60 bg-zinc-950 border-r border-zinc-800 p-4 fixed h-full z-20">
-        <h2 className="text-2xl font-black mb-6">TARNA AI</h2>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-black shadow-[0_0_20px_rgba(168,85,247,0.6)]">✨</div>
+          <div>
+            <h2 className="text-xl font-black leading-none">TARNA AI</h2>
+            <p className="text-[11px] text-zinc-400">Video Generator</p>
+          </div>
+        </div>
         <p className="text-[11px] tracking-widest text-zinc-500 mb-2">CREATE</p>
         <a href="/" className="bg-zinc-900 px-4 py-3 rounded-xl mb-1 font-bold">🎬 Video</a>
         <a href="/chat" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">💬 Chat</a>
@@ -61,10 +70,21 @@ export default function Home() {
         <a href="/dashboard" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📊 Dashboard User</a>
         <a href="/kucing" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🐱 Kucing 3D</a>
         <a href="/tetris" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🎮 Tetris</a>
-        <div className="mt-auto bg-zinc-900 p-4 rounded-xl">
-          <p className="text-[11px] text-zinc-400">CREDITS</p>
-          <p className="font-bold text-lg">⚡ {20 - chatCount} / 20 Gratis</p>
-          {user ? <p className="text-xs mt-1 truncate">{user.email}</p> : <p className="text-xs mt-1">Belum login</p>}
+        <div className="mt-auto bg-zinc-900 p-4 rounded-xl flex items-center gap-3">
+          {user ? (
+            avatarUrl ? (
+              <img src={avatarUrl} className="w-10 h-10 rounded-full border-2 border-purple-500 object-cover shrink-0" />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold shrink-0">{user.email?.[0]?.toUpperCase()}</div>
+            )
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-zinc-700 flex items-center justify-center shrink-0">👤</div>
+          )}
+          <div className="min-w-0">
+            <p className="text-[11px] text-zinc-400">CREDITS</p>
+            <p className="font-bold text-sm">⚡ {20 - chatCount} / 20 Gratis</p>
+            {user ? <p className="text-xs mt-1 truncate">{user.email}</p> : <p className="text-xs mt-1">Belum login</p>}
+          </div>
         </div>
       </div>
 
@@ -74,8 +94,14 @@ export default function Home() {
             <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden bg-zinc-800 px-3 py-2 rounded-lg text-xl">☰</button>
             <span className="font-bold">Generate video</span>
           </div>
+          {/* HEADER KANAN - sudah ada avatar user */}
           {user ? (
             <div className="flex gap-2 items-center">
+              {avatarUrl ? (
+                <img src={avatarUrl} className="w-9 h-9 rounded-full border-2 border-purple-500 object-cover" />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold">{user.email?.[0]?.toUpperCase()}</div>
+              )}
               <span className="text-sm text-zinc-400 hidden sm:block">{user.email} | {chatCount}/20</span>
               <button onClick={logout} className="bg-zinc-800 px-4 py-2 rounded-full text-sm font-bold">Logout</button>
             </div>
