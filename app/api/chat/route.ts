@@ -83,52 +83,42 @@ export async function POST(req: Request) {
       return Response.json({ reply: hasilCari });
     }
 
-    if (!process.env.GEMINI_API_KEY) {
-      return Response.json({ reply: "Kunci belum kebaca, matikan dulu pelayanannya lalu nyalakan lagi." });
+    if (!process.env.GROQ_API_KEY) {
+      return Response.json({ reply: "Kunci Groq belum kebaca, cek di Vercel Settings - Environment Variables, lalu Redeploy." });
     }
 
-    // ===== DETEKSI MAGI 2: Kalau user minta Magi 2, token dibesarkan biar tidak kepotong =====
     const teksBawah = isiTerakhir.toLowerCase();
     const isMagi2 = teksBawah.includes("magi 2") || teksBawah.includes("magi2") || teksBawah.includes("storyboard") || teksBawah.includes("bikin video") || teksBawah.includes("ide video") || teksBawah.includes("rancangan gambar") || teksBawah.includes("naskah");
     const maxToken = isMagi2 ? 1200 : 400;
 
-    // ===== HEMAT 1: Cuma kirim 5 chat terakhir, jangan semua =====
     const pesanHemat = messages.slice(-5);
-    const riwayat = pesanHemat.map((m: any) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
-    }));
 
-    // ===== HEMAT 2: Utamakan gemini-2.5-flash, yang paling murah =====
-    const daftarModel = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
-    let data: any = null;
-    let res: any = null;
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "meta-llama/llama-4-maverick-17b-128e-instruct",
+        messages: [
+          { role: "system", content: `${ATURAN_TARNA}\n\n${ATURAN_MAGI2} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` },
+          ...pesanHemat,
+        ],
+        max_tokens: maxToken,
+        temperature: 0.7,
+        top_p: 0.9,
+      }),
+    });
 
-    for (const model of daftarModel) {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: `${ATURAN_TARNA}\n\n${ATURAN_MAGI2} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` }] },
-          contents: riwayat,
-          generationConfig: { 
-            maxOutputTokens: maxToken,
-            temperature: 0.7,
-            topP: 0.9,
-          },
-        }),
-      });
-      data = await res.json();
-      if (res.ok) break;
-      if (res.status !== 503 && res.status !== 429) break;
-      await new Promise((r) => setTimeout(r, 1000));
-    }
+    const data: any = await res.json();
 
     if (!res.ok) {
+      console.log("GROQ ERROR:", data);
       return Response.json({ reply: "Tarna lagi ramai yang tanya, tunggu sebentar ya, coba kirim lagi." });
     }
 
-    const teksAsli = data.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, Tarna lagi sibuk, coba lagi.";
+    const teksAsli = data.choices?.[0]?.message?.content || "Maaf, Tarna lagi sibuk, coba lagi.";
     let ingatanBaru = "";
     let reply = teksAsli;
     const cariIngatan = teksAsli.match(/\[INGATAN:([^\]]+)\]/);
