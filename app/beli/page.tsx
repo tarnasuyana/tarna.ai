@@ -4,6 +4,7 @@ import { supabase } from "../../src/lib/supabase";
 
 export default function BeliToken() {
   const [user, setUser] = useState<any>(null);
+  const [saldo, setSaldo] = useState<number>(0);
   const [selected, setSelected] = useState("500");
   const [menuOpen, setMenuOpen] = useState(false);
   const [buktiFile, setBuktiFile] = useState<File | null>(null);
@@ -16,7 +17,22 @@ export default function BeliToken() {
   const NAMA_SEABANK = "TARNA SUYANA";
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const cekUser = async () => {
+      const { data } = await supabase.auth.getSession();
+      const u = data.session?.user ?? null;
+      setUser(u);
+      if (!u) return;
+      // CEK TOKEN - KASIH 20 GRATIS BUAT USER BARU
+      const { data: tokenData } = await supabase.from("user_tokens").select("*").eq("user_id", u.id).single();
+      if (!tokenData) {
+        // User baru, kasih 20 gratis
+        await supabase.from("user_tokens").insert({ user_id: u.id, email: u.email, tokens: 20 });
+        setSaldo(20);
+      } else {
+        setSaldo(tokenData.tokens);
+      }
+    };
+    cekUser();
   }, []);
 
   const loginGoogle = async () => {
@@ -60,8 +76,6 @@ export default function BeliToken() {
         status: "menunggu",
       });
       if (insertError) throw insertError;
-
-      // KIRIM NOTIF EMAIL KE ADMIN - BARU!
       try {
         await fetch("/api/contact", {
           method: "POST",
@@ -75,7 +89,6 @@ export default function BeliToken() {
       } catch (e) {
         console.log("Notif email gagal, tapi bukti sudah tersimpan", e);
       }
-
       setSudahKirim(true);
       alert("✅ Bukti terkirim! Admin akan cek max 1x24 jam.");
     } catch (err: any) {
@@ -100,7 +113,7 @@ export default function BeliToken() {
         <a href="/kontak" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📩 Hubungi Kami</a>
         <div className="mt-auto bg-zinc-900 p-3 rounded-xl flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold shrink-0">{user ? user.email?.[0]?.toUpperCase() : "👤"}</div>
-          <div className="min-w-0"><p className="text-xs truncate">{user ? user.email : "Belum login"}</p></div>
+          <div className="min-w-0"><p className="text-xs truncate">{user ? user.email : "Belum login"}</p><p className="text-xs text-purple-400 font-bold">Saldo: {saldo} Token</p></div>
         </div>
       </div>
       <div className="flex-1 md:ml-60 min-w-0 w-full overflow-x-hidden">
@@ -114,6 +127,8 @@ export default function BeliToken() {
         <div className="px-4 py-6 max-w-[900px] mx-auto w-full">
           <h1 className="text-3xl font-black text-center">Beli Token TARNA AI</h1>
           <p className="text-center text-zinc-400 text-sm mt-2">1 Token = 1x Chat • 1 Video 5 detik = 25 Token • 10 detik = 50 Token • 15 detik = 75 Token • 30 detik = 150 Token</p>
+          {user && <p className="text-center mt-3 bg-green-600/20 border border-green-500 rounded-full py-2 px-4 text-sm font-bold text-green-400">🎁 Saldo kamu: {saldo} Token {saldo === 20 ? "(20 Token Gratis untuk user baru!)" : ""}</p>}
+          {!user && <p className="text-center mt-3 bg-purple-600/20 border border-purple-500 rounded-full py-2 px-4 text-sm font-bold text-purple-300">🎁 Login dengan Google dapat 20 Token Gratis untuk Chat!</p>}
           <div className="grid md:grid-cols-3 gap-4 mt-6">
             {paket.map((p) => (
               <button key={p.id} onClick={() => setSelected(p.id)} className={`text-left rounded-3xl border-2 p-5 relative ${p.warna} ${selected === p.id ? "ring-2 ring-purple-500" : ""}`}>
