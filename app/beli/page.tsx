@@ -22,14 +22,13 @@ export default function BeliToken() {
       const u = data.session?.user ?? null;
       setUser(u);
       if (!u) return;
-      // CEK TOKEN - KASIH 20 GRATIS BUAT USER BARU
-      const { data: tokenData } = await supabase.from("user_tokens").select("*").eq("user_id", u.id).single();
+      // FIX: PAKAI total_token + email BIAR SINKRON DENGAN HOME & CHAT
+      const { data: tokenData } = await supabase.from("user_tokens").select("total_token").eq("email", u.email).single();
       if (!tokenData) {
-        // User baru, kasih 20 gratis
-        await supabase.from("user_tokens").insert({ user_id: u.id, email: u.email, tokens: 20 });
+        await supabase.from("user_tokens").insert({ email: u.email, total_token: 20 });
         setSaldo(20);
       } else {
-        setSaldo(tokenData.tokens);
+        setSaldo(tokenData.total_token);
       }
     };
     cekUser();
@@ -122,8 +121,33 @@ export default function BeliToken() {
             <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden bg-zinc-800 px-3 py-2 rounded-lg text-xl">☰</button>
             <span className="font-bold">💎 Beli Token</span>
           </div>
-          {!user ? <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold">Login dengan Google</button> : <a href="/" className="text-sm bg-zinc-800 px-4 py-2 rounded-full">← Kembali</a>}
+          {!user ? <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold">Login dengan Google</button> : <span className="text-xs font-bold bg-purple-600 px-3 py-1.5 rounded-full md:hidden">🪙 {saldo} Token</span>}
         </div>
+
+        {/* DROPDOWN HP - SUDAH DIHIDUPIN + ADA KONTAK */}
+        {menuOpen && (
+          <div className="md:hidden mx-4 mt-3 bg-zinc-900 border border-zinc-700 rounded-2xl p-3 overflow-hidden">
+            {user ? (
+              <div className="flex items-center gap-3 px-2 py-2 mb-2 border-b border-zinc-800">
+                <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold">{user.email?.[0]?.toUpperCase()}</div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm truncate">{user.email}</p>
+                  <p className="text-xs text-yellow-400 font-bold">🪙 Saldo: {saldo} Token</p>
+                </div>
+              </div>
+            ) : (
+              <button onClick={loginGoogle} className="w-full py-3 bg-white text-black rounded-xl font-bold mb-2">Login dengan Google</button>
+            )}
+            <a href="/" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">🏠 Beranda</a>
+            <a href="/chat" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">💬 Chat TARNA AI</a>
+            <a href="/beli" className="block px-4 py-3 rounded-xl bg-zinc-800 font-semibold">💎 Beli Token</a>
+            <a href="/dashboard" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">📊 Dashboard User</a>
+            <a href="/kucing" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">🐱 Game Kucing 3D</a>
+            <a href="/tetris" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">🎮 Game Tetris</a>
+            <a href="/kontak" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">📩 Hubungi Kami / Kontak</a>
+          </div>
+        )}
+
         <div className="px-4 py-6 max-w-[900px] mx-auto w-full">
           <h1 className="text-3xl font-black text-center">Beli Token TARNA AI</h1>
           <p className="text-center text-zinc-400 text-sm mt-2">1 Token = 1x Chat • 1 Video 5 detik = 25 Token • 10 detik = 50 Token • 15 detik = 75 Token • 30 detik = 150 Token</p>
