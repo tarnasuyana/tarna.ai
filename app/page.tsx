@@ -7,12 +7,11 @@ export default function Home() {
   const [duration, setDuration] = useState("5");
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
-  const [chatCount, setChatCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [ratio, setRatio] = useState("9:16");
   const [resolution, setResolution] = useState("720");
+  const [token, setToken] = useState(0);
 
-  // UPLOAD - CHARACTER SHEET & REFERENSI MAGI-2
   const [characterSheet, setCharacterSheet] = useState<string | null>(null);
   const [ref1, setRef1] = useState<string | null>(null);
   const [ref2, setRef2] = useState<string | null>(null);
@@ -22,8 +21,12 @@ export default function Home() {
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>, setter: (v: string | null) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setter(url);
+    setter(URL.createObjectURL(file));
+  };
+
+  const fetchToken = async (email: string) => {
+    const { data } = await supabase.from("user_tokens").select("total_token").eq("email", email).single();
+    if (data) setToken(data.total_token);
   };
 
   useEffect(() => {
@@ -35,29 +38,37 @@ export default function Home() {
     supabase.auth.getSession().then(({ data }) => {
       const u = data.session?.user ?? null;
       setUser(u); logVisit(u?.email || null);
+      if (u?.email) fetchToken(u.email);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => { setUser(session?.user ?? null); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user?.email) fetchToken(session.user.email);
+      else setToken(0);
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
   const loginGoogle = async () => {
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
   };
-  const logout = async () => { await supabase.auth.signOut(); setUser(null); setMenuOpen(false); };
+  const logout = async () => { await supabase.auth.signOut(); setUser(null); setMenuOpen(false); setToken(0); };
 
   const getTokenCost = () => {
     if (duration === "5") return 25;
     if (duration === "10") return 50;
     if (duration === "15") return 75;
-    return 150; // 30 detik
+    return 150;
   };
 
+  // ✅ AMAN - TIDAK POTONG TOKEN, KARENA VIDEO MASIH DEMO
   const handleGenerate = () => {
     if (!user) { alert("Login dengan Google dulu ya!"); return; }
-    if (chatCount >= 20) { alert("Jatah gratis kamu habis (20/20). Besok lagi ya!"); return; }
     if (!prompt) { alert("Isi prompt dulu!"); return; }
-    setChatCount((c) => c + 1); setLoading(true);
-    setTimeout(() => { setLoading(false); alert("Ini masih demo. Video " + duration + " detik = " + getTokenCost() + " Token. Referensi: " + (characterSheet ? "Character Sheet OK, " : "") + (ref1 ? "Ref1 OK, " : "") + (ref2 ? "Ref2 OK" : "tanpa referensi")); }, 2000);
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      alert("Ini masih DEMO, jadi GRATIS.\nToken kamu TIDAK dipotong, tetap: " + token + " Token.\nNanti kalau video sudah bisa jadi beneran, baru potong " + getTokenCost() + " Token.");
+    }, 2000);
   };
 
   const getAspectClass = () => {
@@ -94,7 +105,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex overflow-x-hidden w-full max-w-[100vw]">
-      {/* SIDEBAR KIRI - SATU-SATUNYA TEMPAT AKUN GOOGLE */}
       <div className="hidden md:flex flex-col w-60 bg-zinc-950 border-r border-zinc-800 p-4 fixed h-full z-20 shrink-0">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-black shrink-0">✨</div>
@@ -113,16 +123,12 @@ export default function Home() {
         <a href="/tetris" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🎮 Tetris</a>
         <div className="mt-auto bg-zinc-900 p-3 rounded-xl flex items-center gap-3 overflow-hidden">
           {user ? (
-            avatarUrl ? (
-              <img src={avatarUrl} className="w-10 h-10 rounded-full border-2 border-purple-500 object-cover shrink-0" />
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold shrink-0">{user.email?.[0]?.toUpperCase()}</div>
-            )
+            avatarUrl ? <img src={avatarUrl} className="w-10 h-10 rounded-full border-2 border-purple-500 object-cover shrink-0" /> : <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold shrink-0">{user.email?.[0]?.toUpperCase()}</div>
           ) : (
             <div className="w-10 h-10 rounded-full bg-zinc-700 flex items-center justify-center shrink-0">👤</div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-zinc-400">CREDITS ⚡ {20 - chatCount} / 20</p>
+            <p className="text-[11px] text-zinc-400">🪙 TOKEN: {user ? token : 0}</p>
             {user ? <p className="text-xs truncate">{user.email}</p> : <p className="text-xs">Belum login</p>}
             {user && <button onClick={logout} className="text-xs text-red-400 mt-1">Logout</button>}
           </div>
@@ -138,7 +144,7 @@ export default function Home() {
           {!user ? (
             <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold shrink-0">Login dengan Google</button>
           ) : (
-            <span className="text-xs text-zinc-400 shrink-0 md:hidden">{chatCount}/20</span>
+            <span className="text-xs font-bold bg-purple-600 px-3 py-1.5 rounded-full shrink-0 md:hidden">🪙 {token} Token</span>
           )}
         </div>
 
@@ -147,7 +153,10 @@ export default function Home() {
             {user ? (
               <div className="flex items-center gap-3 px-2 py-2 mb-2 border-b border-zinc-800">
                 {avatarUrl ? <img src={avatarUrl} className="w-9 h-9 rounded-full border-2 border-purple-500 object-cover" /> : <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold">{user.email?.[0]?.toUpperCase()}</div>}
-                <p className="text-sm truncate flex-1">{user.email}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm truncate">{user.email}</p>
+                  <p className="text-xs text-yellow-400 font-bold">🪙 Token: {token} (Demo: tidak dipotong)</p>
+                </div>
                 <button onClick={logout} className="text-xs text-red-400">Logout</button>
               </div>
             ) : (
@@ -159,6 +168,13 @@ export default function Home() {
             <a href="/dashboard" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">📊 Dashboard User</a>
             <a href="/kucing" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">🐱 Game Kucing 3D</a>
             <a href="/tetris" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">🎮 Game Tetris</a>
+          </div>
+        )}
+
+        {user && (
+          <div className="mx-4 mt-4 bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-3 flex justify-between items-center">
+            <p className="font-bold text-sm">🪙 Token Kamu: {token} <span className="font-normal text-xs opacity-80">(Video Demo: tidak dipotong)</span></p>
+            <a href="/beli" className="bg-white text-black px-3 py-1.5 rounded-full text-xs font-bold">Beli Lagi →</a>
           </div>
         )}
 
@@ -177,8 +193,6 @@ export default function Home() {
             <p className="text-zinc-400 text-sm mb-6">Tulis ide video kamu, TARNA AI bantu buatkan videonya. Upload karakter biar mukanya tidak berubah.</p>
             <label className="block mb-2 font-semibold text-sm">Prompt Video:</label>
             <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Contoh: Kucing oren main bola di pantai saat sunset, karakter sama seperti di Character Sheet..." className="w-full h-28 p-4 rounded-2xl bg-zinc-900 border border-zinc-700 outline-none resize-none" />
-
-            {/* UPLOAD CHARACTER SHEET & REFERENSI - BARU */}
             <label className="block mt-5 mb-2 font-semibold text-sm">📸 Character Sheet & Referensi <span className="text-purple-400 text-xs">(biar karakter tetap sama)</span></label>
             <div className="grid grid-cols-3 gap-2">
               <UploadBox label="Character Sheet" value={characterSheet} onChange={(e) => handleFile(e, setCharacterSheet)} desc="Depan / samping / belakang" />
@@ -186,20 +200,17 @@ export default function Home() {
               <UploadBox label="Referensi 2" value={ref2} onChange={(e) => handleFile(e, setRef2)} desc="Opsional" />
             </div>
             <p className="text-[11px] text-zinc-500 mt-1.5">Tips: Character Sheet itu 1 gambar isi 3 pose karakter kamu. MAGI-2 bisa baca sampai 10 referensi.</p>
-
             <label className="block mt-4 mb-2 font-semibold text-sm">🖼️ Frame Awal & Akhir <span className="text-zinc-500 text-xs">(opsional, buat yang pro)</span></label>
             <div className="grid grid-cols-2 gap-2">
               <UploadBox label="First Frame" value={firstFrame} onChange={(e) => handleFile(e, setFirstFrame)} desc="Gambar awal video" />
               <UploadBox label="Last Frame" value={lastFrame} onChange={(e) => handleFile(e, setLastFrame)} desc="Gambar akhir video" />
             </div>
-
-            <label className="block mt-5 mb-2 font-semibold text-sm">📐 Rasio / Aspect Ratio:</label>
+            <label className="block mt-4 mb-2 font-semibold text-sm">📐 Rasio / Aspect Ratio:</label>
             <div className="flex gap-2">
               <button onClick={() => setRatio("9:16")} className={`flex-1 py-3 rounded-xl text-sm font-bold border ${ratio === "9:16" ? "bg-purple-600 border-purple-500" : "bg-zinc-800 border-zinc-700"}`}>▮ 9:16<br/><span className="text-[11px] font-normal text-zinc-300">TikTok / Reels</span></button>
               <button onClick={() => setRatio("16:9")} className={`flex-1 py-3 rounded-xl text-sm font-bold border ${ratio === "16:9" ? "bg-purple-600 border-purple-500" : "bg-zinc-800 border-zinc-700"}`}>▬ 16:9<br/><span className="text-[11px] font-normal text-zinc-300">YouTube</span></button>
               <button onClick={() => setRatio("1:1")} className={`flex-1 py-3 rounded-xl text-sm font-bold border ${ratio === "1:1" ? "bg-purple-600 border-purple-500" : "bg-zinc-800 border-zinc-700"}`}>▣ 1:1<br/><span className="text-[11px] font-normal text-zinc-300">Feed / Post</span></button>
             </div>
-
             <label className="block mt-4 mb-2 font-semibold text-sm">🎞 Resolusi / Kualitas:</label>
             <div className="flex gap-2">
               <button onClick={() => setResolution("480")} className={`flex-1 py-2.5 rounded-full text-sm font-bold ${resolution === "480" ? "bg-purple-600" : "bg-zinc-800"}`}>480p</button>
@@ -207,7 +218,6 @@ export default function Home() {
               <button onClick={() => setResolution("1080")} className={`flex-1 py-2.5 rounded-full text-sm font-bold ${resolution === "1080" ? "bg-purple-600" : "bg-zinc-800"}`}>1080p Full HD</button>
             </div>
             <p className="text-xs text-zinc-500 mt-2">Ukuran: {getPixelLabel()} px • {ratio} • {resolution}p</p>
-
             <label className="block mt-4 mb-2 font-semibold text-sm">⏱ Durasi - MAGI-2 (max 30 detik):</label>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={() => setDuration("5")} className={`py-2.5 rounded-full text-sm font-bold ${duration === "5" ? "bg-purple-600" : "bg-zinc-800"}`}>5 Detik - 25 Token</button>
@@ -215,16 +225,14 @@ export default function Home() {
               <button onClick={() => setDuration("15")} className={`py-2.5 rounded-full text-sm font-bold ${duration === "15" ? "bg-purple-600" : "bg-zinc-800"}`}>15 Detik - 75 Token</button>
               <button onClick={() => setDuration("30")} className={`py-2.5 rounded-full text-sm font-bold ${duration === "30" ? "bg-purple-600" : "bg-zinc-800"}`}>30 Detik - 150 Token 🔥</button>
             </div>
-            <p className="text-xs text-zinc-500 mt-2">1 detik = 5 Token • 1 Chat = 1 Token</p>
-
-            <button onClick={handleGenerate} className="w-full mt-5 py-4 bg-purple-600 hover:bg-purple-700 rounded-full font-bold">{loading ? "Lagi Bikin Video..." : `✨ Generate Video - ${getTokenCost()} Token`}</button>
+            <p className="text-xs text-zinc-500 mt-2">1 detik = 5 Token • 1 Chat = 1 Token • <span className="text-green-400 font-bold">Video saat ini GRATIS (Demo)</span></p>
+            <button onClick={handleGenerate} className="w-full mt-5 py-4 bg-purple-600 hover:bg-purple-700 rounded-full font-bold">{loading ? "Lagi Bikin Video..." : `✨ Coba Generate - GRATIS (Demo)`}</button>
             <a href="/chat" className="block text-center mt-4 text-purple-400 font-bold text-sm">💬 Bingung ide? Tanya TARNA AI →</a>
             <div className="grid grid-cols-2 gap-3 mt-5">
               <a href="/kucing" className="py-3 bg-orange-500 rounded-xl font-bold text-center text-sm">🐱 Kucing 3D</a>
               <a href="/tetris" className="py-3 bg-green-600 rounded-xl font-bold text-center text-sm">🎮 Tetris</a>
             </div>
           </div>
-
           <div className="flex-1 min-w-0 w-full">
             <div className="relative rounded-[20px] p-[4px] bg-gradient-to-br from-zinc-700 via-zinc-900 to-zinc-700 shadow-[0_10px_30px_rgba(0,0,0,0.6)] max-w-[520px] mx-auto lg:mx-0">
               <div className={`relative rounded-[16px] overflow-hidden bg-zinc-900 flex items-center justify-center ${getAspectClass()}`}>
@@ -246,7 +254,7 @@ export default function Home() {
                   {loading && <p className="mt-2 text-purple-400 font-bold animate-pulse text-sm">Lagi Bikin Video...</p>}
                 </div>
                 <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center z-10">
-                  <span className="bg-black/70 px-2 py-1 rounded-full text-[11px]">⏱ {duration} Detik • {getTokenCost()} Token</span>
+                  <span className="bg-black/70 px-2 py-1 rounded-full text-[11px]">⏱ {duration} Detik • GRATIS Demo</span>
                   <span className="bg-black/70 px-2 py-1 rounded-full text-[11px]">{ratio} • {resolution}p</span>
                 </div>
               </div>
