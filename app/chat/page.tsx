@@ -8,10 +8,20 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [chatCount, setChatCount] = useState(0);
+  const [token, setToken] = useState(0); // BARU - token dari Supabase
   const [messages, setMessages] = useState([
-    { role: "assistant", text: "Halo! Saya TARNA AI. Tulis ide video kamu, saya bantu buatkan storyboard dan prompt videonya,atau buat tanya tanya apa aja boleh." },
+    { role: "assistant", text: "Halo! Saya TARNA AI. Tulis ide video kamu, saya bantu buatkan storyboard dan prompt videonya, atau buat tanya tanya apa aja boleh." },
   ]);
+
+  const fetchToken = async (email: string) => {
+    const { data } = await supabase.from("user_tokens").select("total_token").eq("email", email).single();
+    if (data) setToken(data.total_token);
+    else {
+      // Kalau user baru belum ada baris token, buatkan 0
+      await supabase.from("user_tokens").insert({ email, total_token: 0 });
+      setToken(0);
+    }
+  };
 
   useEffect(() => {
     const logVisit = async (email: string | null) => {
@@ -26,11 +36,14 @@ export default function ChatPage() {
       setUser(u);
       setAuthChecked(true);
       logVisit(u?.email || null);
+      if (u?.email) fetchToken(u.email);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null);
       setAuthChecked(true);
+      if (session?.user?.email) fetchToken(session.user.email);
+      else setToken(0);
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -45,6 +58,7 @@ export default function ChatPage() {
   const logout = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setToken(0);
   };
 
   async function send() {
@@ -55,15 +69,15 @@ export default function ChatPage() {
       alert("Login dengan Google dulu ya!");
       return;
     }
-    if (chatCount >= 20) {
-      alert("Jatah chat gratis kamu habis (20/20). Besok lagi ya!");
+    // ✅ CEK TOKEN - BUKAN LAGI 20/20
+    if (token < 1) {
+      alert("Token kamu habis (0 Token). Beli token dulu ya di /beli biar bisa chat lagi!");
       return;
     }
     setInput("");
     const newMessages = [...messages, { role: "user", text }];
     setMessages(newMessages);
     setLoading(true);
-    setChatCount((c) => c + 1);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -71,9 +85,19 @@ export default function ChatPage() {
         body: JSON.stringify({ messages: newMessages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })) }),
       });
       const data = await res.json();
+      if (!data.reply) throw new Error("No reply");
+
       setMessages((prev) => [...prev, { role: "assistant", text: data.reply }]);
+
+      // ✅ POTONG TOKEN HANYA KALAU AI BERHASIL JAWAB
+      const newToken = token - 1;
+      const { error } = await supabase.from("user_tokens").update({ total_token: newToken }).eq("email", user.email);
+      if (!error) setToken(newToken);
+      // Kalau update gagal, token tidak dipotong di layar, tapi chat tetap dapat jawaban - pengunjung tidak rugi
+
     } catch {
-      setMessages((prev) => [...prev, { role: "assistant", text: "Maaf, koneksi gagal. Coba lagi." }]);
+      // ❌ KALAU GAGAL, TOKEN TIDAK DIPOTONG
+      setMessages((prev) => [...prev, { role: "assistant", text: "Maaf, koneksi gagal. Coba lagi. Token kamu TIDAK dipotong." }]);
     }
     setLoading(false);
   }
@@ -84,7 +108,7 @@ export default function ChatPage() {
         <Link href="/" style={{ color: "#a78bfa" }}>← Kembali</Link>
         {user ? (
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <span style={{ fontSize: 13, color: "#d4d4d4" }}>Hi, {user.email} | {chatCount}/20</span>
+            <span style={{ fontSize: 13, color: "#d4d4d4" }}>Hi, {user.email} | 🪙 {token} Token</span>
             <button onClick={logout} style={{ background: "#27272a", color: "white", padding: "8px 14px", borderRadius: 10, border: "none", fontWeight: "bold", fontSize: 13 }}>Logout</button>
           </div>
         ) : (
@@ -93,9 +117,18 @@ export default function ChatPage() {
       </div>
 
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginTop: 16 }}>TARNA AI - Chat</h1>
+
+      {/* BANNER TOKEN - BARU */}
+      {user && (
+        <div style={{ marginTop: 12, background: "linear-gradient(to right, #7c3aed, #2563eb)", padding: 12, borderRadius: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontWeight: "bold", fontSize: 14 }}>🪙 Token Kamu: {token} &nbsp;<span style={{ fontWeight: "normal", fontSize: 12, opacity: 0.85 }}>(1 Chat = 1 Token)</span></span>
+          {token < 1 && <Link href="/beli" style={{ background: "white", color: "black", padding: "6px 12px", borderRadius: 999, fontSize: 12, fontWeight: "bold", textDecoration: "none" }}>Beli Token →</Link>}
+        </div>
+      )}
+
       {!user && authChecked && (
         <p style={{ marginTop: 10, background: "#27272a", padding: 12, borderRadius: 12, fontSize: 14 }}>
-          Login dengan Google dulu ya biar bisa chat. Gratis 20 chat.
+          Login dengan Google dulu ya biar bisa chat. 1 Chat = 1 Token.
         </p>
       )}
       {!authChecked && (
@@ -110,9 +143,12 @@ export default function ChatPage() {
         {loading && <div style={{ background: "#27272a", padding: "12px 16px", borderRadius: 16, alignSelf: "flex-start" }}>TARNA AI sedang mengetik...</div>}
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder={user ? "Tulis ide video kamu..." : "Login dulu untuk chat..."} disabled={!user} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#27272a", color: "white", border: "none", opacity: !user ? 0.5 : 1 }} />
-        <button onClick={send} disabled={!user || !authChecked} style={{ background: !user ? "#525252" : "#7c3aed", color: "white", padding: "14px 20px", borderRadius: 12, border: "none", fontWeight: "bold", opacity: !user ? 0.5 : 1 }}>{loading ? "..." : "Kirim"}</button>
+        <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} placeholder={user ? (token < 1 ? "Token habis, beli dulu ya..." : "Tulis ide video kamu... (1 Token)") : "Login dulu untuk chat..."} disabled={!user} style={{ flex: 1, padding: 14, borderRadius: 12, background: "#27272a", color: "white", border: "none", opacity: !user ? 0.5 : 1 }} />
+        <button onClick={send} disabled={!user || !authChecked} style={{ background: !user ? "#525252" : "#7c3aed", color: "white", padding: "14px 20px", borderRadius: 12, border: "none", fontWeight: "bold", opacity: !user ? 0.5 : 1 }}>{loading ? "..." : "Kirim (1 Token)"}</button>
       </div>
+      {user && token < 5 && token >= 1 && (
+        <p style={{ marginTop: 10, fontSize: 13, color: "#facc15" }}>⚠️ Token kamu tinggal {token}. <Link href="/beli" style={{ color: "#facc15", fontWeight: "bold" }}>Beli lagi</Link> biar tidak kehabisan di tengah chat.</p>
+      )}
     </div>
   );
 }
