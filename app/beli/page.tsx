@@ -8,6 +8,11 @@ export default function BeliToken() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bukti, setBukti] = useState<string | null>(null);
   const [sudahKirim, setSudahKirim] = useState(false);
+  const [tersalin, setTersalin] = useState(false);
+
+  // GANTI 2 INI SAJA DENGAN DATA SEABANK KAMU
+  const NO_SEABANK = "[NOMOR SEABANK KAMU]";
+  const NAMA_SEABANK = "[NAMA KAMU DI SEABANK]";
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
@@ -15,6 +20,16 @@ export default function BeliToken() {
 
   const loginGoogle = async () => {
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/beli" } });
+  };
+
+  const salinNomor = async () => {
+    try {
+      await navigator.clipboard.writeText(NO_SEABANK);
+      setTersalin(true);
+      setTimeout(() => setTersalin(false), 2000);
+    } catch {
+      alert("Nomor: " + NO_SEABANK);
+    }
   };
 
   const paket = [
@@ -132,21 +147,25 @@ export default function BeliToken() {
             ))}
           </div>
 
-          {/* CARA BAYAR MANUAL */}
+          {/* CARA BAYAR MANUAL - TANPA QR, PAKAI NOMOR REKENING */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 mt-6">
             <h2 className="font-black text-lg">Cara Bayar - {pilih.token} Token = {pilih.hargaText}</h2>
+            <p className="text-xs text-yellow-400 mt-1">payment gateway dalam pengembangan, jadi pakai transfer nomor rekening saja.</p>
             <div className="grid md:grid-cols-2 gap-5 mt-4">
-              {/* KIRI: QR + REKENING */}
+              {/* KIRI: NOMOR REKENING */}
               <div>
-                <p className="text-sm font-bold mb-2">1. Transfer ke SeaBank:</p>
-                <div className="bg-white text-black rounded-2xl p-4 text-center">
-                  <p className="text-xs text-zinc-500">SCAN QR SEABANK KAMU DI SINI</p>
-                  {/* GANTI DIV INI DENGAN FOTO QR SEABANK KAMU */}
-                  <div className="w-40 h-40 mx-auto my-3 bg-zinc-200 rounded-xl flex items-center justify-center text-4xl">📷</div>
-                  <p className="text-[11px] text-zinc-500">Tempel foto QR SeaBank kamu di sini.<br/>Caranya: ganti div di atas dengan &lt;img src=&quot;/qr-seabank.jpg&quot; /&gt;</p>
-                  <p className="font-black mt-2">TARNA AI</p>
-                  <p className="text-sm">SeaBank - [NOMOR REKENING KAMU]</p>
-                  <p className="text-sm font-bold text-purple-700 mt-1">Nominal: {pilih.hargaText}</p>
+                <p className="text-sm font-bold mb-2">1. Transfer Manual ke SeaBank:</p>
+                <div className="bg-white text-black rounded-2xl p-4">
+                  <p className="text-xs text-zinc-500 text-center">TRANSFER KE REKENING INI</p>
+                  <p className="font-black text-center mt-2 text-lg">SeaBank</p>
+                  <p className="text-center text-sm">a.n. {TARNA SUYANA}</p>
+                  <div className="flex items-center justify-center gap-2 mt-3 bg-zinc-100 rounded-xl py-3 px-3">
+                    <span className="text-xl font-black tracking-wider">{901229883060}</span>
+                    <button onClick={salinNomor} className="bg-purple-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shrink-0">{tersalin ? "✓ Tersalin!" : "Salin"}</button>
+                  </div>
+                  <p className="text-center text-sm font-bold text-purple-700 mt-3">Nominal: {pilih.hargaText}</p>
+                  <p className="text-center text-[11px] text-zinc-500 mt-1">Berita / Catatan: Beli {pilih.token} Token - {user ? user.email : "email kamu"}</p>
+                  <p className="text-center text-[11px] text-zinc-500 mt-2">Bisa transfer dari SeaBank / DANA / GoPay / OVO / BCA / Mandiri / apa saja, pilih Bank SeaBank.</p>
                 </div>
                 <p className="text-xs text-zinc-400 mt-2">2. Screenshot bukti transfer-nya, upload di kanan.</p>
               </div>
@@ -168,7 +187,7 @@ export default function BeliToken() {
                     <p className="text-zinc-300 mt-1">Admin akan cek transfer kamu (max 1x24 jam). Kalau sudah masuk, Token {pilih.token} langsung ditambahkan ke akun <b>{user?.email}</b>. Cek di Dashboard User.</p>
                   </div>
                 )}
-                <p className="text-[11px] text-zinc-500 mt-3 text-center">Pembayaran manual. Token tidak otomatis, admin cek dulu. Kalau sudah ramai nanti kita ganti ke QRIS otomatis.</p>
+                <p className="text-[11px] text-zinc-500 mt-3 text-center">Pembayaran manual. Admin cek dulu, baru token ditambahkan.</p>
               </div>
             </div>
           </div>
