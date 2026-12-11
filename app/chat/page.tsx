@@ -14,10 +14,20 @@ export default function ChatPage() {
   ]);
 
   useEffect(() => {
+    const logVisit = async (email: string | null) => {
+      await supabase.from("visitor_logs").insert({
+        email: email || "pengunjung tanpa login",
+        page: "chat",
+      });
+    };
+
     supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
+      const u = data.session?.user ?? null;
+      setUser(u);
       setAuthChecked(true);
+      logVisit(u?.email || null);
     });
+
     const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null);
       setAuthChecked(true);
