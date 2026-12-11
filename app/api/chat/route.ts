@@ -100,7 +100,7 @@ export async function POST(req: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
         messages: [
           { role: "system", content: `${ATURAN_TARNA}\n\n${ATURAN_MAGI2} Ingatan tentang orang ini: ${ingatan || "Belum ada ingatan."}. Gunakan ingatan ini supaya nyambung.` },
           ...pesanHemat,
@@ -115,7 +115,7 @@ export async function POST(req: Request) {
 
     if (!res.ok) {
       console.log("GROQ ERROR:", data);
-      return Response.json({ reply: "Tarna lagi ramai yang tanya, tunggu sebentar ya, coba kirim lagi." });
+      return Response.json({ reply: "Groq error: " + (data?.error?.message || JSON.stringify(data)) });
     }
 
     const teksAsli = data.choices?.[0]?.message?.content || "Maaf, Tarna lagi sibuk, coba lagi.";
