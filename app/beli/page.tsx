@@ -46,12 +46,10 @@ export default function BeliToken() {
     if (!buktiFile) { alert("Upload dulu bukti transfer-nya!"); return; }
     setLoadingKirim(true);
     try {
-      // 1. Upload foto ke Storage bucket bukti-transfer
       const fileName = `${Date.now()}-${user.email}-${pilih.token}.jpg`;
       const { error: uploadError } = await supabase.storage.from("bukti-transfer").upload(fileName, buktiFile);
       if (uploadError) throw uploadError;
       const { data: urlData } = supabase.storage.from("bukti-transfer").getPublicUrl(fileName);
-      // 2. Simpan ke tabel payment_proofs
       const { error: insertError } = await supabase.from("payment_proofs").insert({
         email: user.email,
         user_id: user.id,
@@ -83,6 +81,7 @@ export default function BeliToken() {
         <a href="/dashboard" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📊 Dashboard User</a>
         <a href="/kucing" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🐱 Kucing 3D</a>
         <a href="/tetris" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🎮 Tetris</a>
+        <a href="/kontak" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📩 Hubungi Kami</a>
         <div className="mt-auto bg-zinc-900 p-3 rounded-xl flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold shrink-0">{user ? user.email?.[0]?.toUpperCase() : "👤"}</div>
           <div className="min-w-0"><p className="text-xs truncate">{user ? user.email : "Belum login"}</p></div>
@@ -130,6 +129,9 @@ export default function BeliToken() {
                   <p className="text-center text-[11px] text-zinc-500 mt-1">Berita: Beli {pilih.token} Token - {user ? user.email : "email kamu"}</p>
                 </div>
                 <p className="text-xs text-zinc-400 mt-2">2. Screenshot bukti transfer-nya, upload di kanan.</p>
+                <a href="/kontak" className="block text-center w-full mt-3 py-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-full text-sm font-bold">
+                  📩 Bingung Bayar? Hubungi Kami
+                </a>
               </div>
               <div>
                 <p className="text-sm font-bold mb-2">3. Upload Bukti Transfer:</p>
