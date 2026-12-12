@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "../../src/lib/supabase";
 
+const MONETAG_LINK = "https://uplcm.com/4/12476898";
+
 type Mode = 'ide-tiktok' | 'affiliate' | 'musik' | 'bebas';
 
 const MODES: Record<Mode, { label: string; desc: string; placeholder: string; examples: string[]; system: string }> = {
@@ -52,7 +54,6 @@ PROMPT SUNO (Copy Paste ini ke Suno):
 [genre, mood, tempo, instrumen, vokal pria/wanita]
 Gunakan bahasa Indonesia yang mudah diingat dan enak dinyanyikan.`,
   },
-  // --- MODE BARU: CHAT BEBAS - BISA SEMUA ---
   'bebas': {
     label: '💬 Chat Bebas',
     desc: 'Tanya apa aja! Koding, PR, curhat, ide bisnis, resep, dll. TARNA AI siap bantu.',
@@ -259,6 +260,25 @@ export default function ChatPage() {
         <div style={{ marginTop: 12, background: "#27272a", padding: 12, borderRadius: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontWeight: "bold", fontSize: 14 }}>🎁 Mode Tamu: Sisa {3 - guestCount} / 3 Chat Gratis {guestCount >= 3 ? "- Habis, login untuk dapat 20 Token!" : ""}</span>
           {guestCount >= 3 && <button onClick={loginGoogle} style={{ background: "white", color: "black", padding: "6px 12px", borderRadius: 999, fontSize: 12, fontWeight: "bold", border: "none" }}>Login - Dapat 20 Gratis →</button>}
+        </div>
+      )}
+
+      {/* === TOMBOL MONETAG - CUMA MUNCUL PAS TOKEN HABIS === */}
+      {user && token < 1 && (
+        <div style={{ marginTop: 12, background: "#fef08a", padding: 14, borderRadius: 12, textAlign: "center" }}>
+          <p style={{ color: "black", fontWeight: "bold", fontSize: 14, margin: 0 }}>Token habis? Dukung TARNA AI tetap gratis 🙏</p>
+          <a href={MONETAG_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "block", background: "black", color: "#facc15", padding: "12px", borderRadius: 10, fontWeight: "bold", fontSize: 14, textDecoration: "none", marginTop: 10 }}>
+            🎬 Nonton Iklan Sebentar - Dukung TARNA AI
+          </a>
+          <p style={{ color: "#713f12", fontSize: 12, margin: "8px 0 0" }}>Habis nonton, balik lagi ke sini & beli token di bawah biar bisa chat lagi.</p>
+        </div>
+      )}
+      {!user && guestCount >= 3 && (
+        <div style={{ marginTop: 12, background: "#fef08a", padding: 14, borderRadius: 12, textAlign: "center" }}>
+          <p style={{ color: "black", fontWeight: "bold", fontSize: 14, margin: 0 }}>Gratis 3x sudah habis. Mau bantu TARNA AI tetap jalan?</p>
+          <a href={MONETAG_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "block", background: "black", color: "#facc15", padding: "12px", borderRadius: 10, fontWeight: "bold", fontSize: 14, textDecoration: "none", marginTop: 10 }}>
+            🎬 Nonton Iklan Sebentar - Dukung TARNA AI
+          </a>
         </div>
       )}
 
