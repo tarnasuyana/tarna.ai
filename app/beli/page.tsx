@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../src/lib/supabase";
 
+const MONETAG_LINK = "https://uplcm.com/4/12476898";
+
 export default function BeliToken() {
   const [user, setUser] = useState<any>(null);
   const [saldo, setSaldo] = useState<number>(0);
@@ -22,7 +24,6 @@ export default function BeliToken() {
       const u = data.session?.user ?? null;
       setUser(u);
       if (!u) return;
-      // FIX: PAKAI total_token + email BIAR SINKRON DENGAN HOME & CHAT
       const { data: tokenData } = await supabase.from("user_tokens").select("total_token").eq("email", u.email).single();
       if (!tokenData) {
         await supabase.from("user_tokens").insert({ email: u.email, total_token: 20 });
@@ -124,7 +125,6 @@ export default function BeliToken() {
           {!user ? <button onClick={loginGoogle} className="bg-white text-black px-4 py-2 rounded-full text-sm font-bold">Login dengan Google</button> : <span className="text-xs font-bold bg-purple-600 px-3 py-1.5 rounded-full md:hidden">🪙 {saldo} Token</span>}
         </div>
 
-        {/* DROPDOWN HP - SUDAH DIHIDUPIN + ADA KONTAK */}
         {menuOpen && (
           <div className="md:hidden mx-4 mt-3 bg-zinc-900 border border-zinc-700 rounded-2xl p-3 overflow-hidden">
             {user ? (
@@ -166,6 +166,17 @@ export default function BeliToken() {
               </button>
             ))}
           </div>
+
+          {/* === TOMBOL MONETAG DI HALAMAN BELI - DUKUNG GRATIS === */}
+          <div className="mt-6 bg-yellow-300 rounded-3xl p-5 text-center">
+            <p className="text-black font-black text-base">Belum ada uang? Tetap bisa dukung TARNA AI 🙏</p>
+            <p className="text-yellow-900 text-sm mt-1">Nonton iklan sebentar aja, biar TARNA AI tetap gratis & jalan terus.</p>
+            <a href={MONETAG_LINK} target="_blank" rel="noopener noreferrer" className="block mt-4 bg-black text-yellow-300 py-3.5 rounded-full font-black text-sm">
+              🎬 Nonton Iklan Sebentar - Dukung TARNA AI Gratis
+            </a>
+            <p className="text-yellow-900 text-[11px] mt-2">Habis nonton, balik lagi ke sini kalau mau beli token.</p>
+          </div>
+
           <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-5 mt-6">
             <h2 className="font-black text-lg">Cara Bayar - {pilih.token} Token = {pilih.hargaText}</h2>
             <p className="text-xs text-yellow-400 mt-1">Payment gateway dalam pengembangan, jadi pakai transfer nomor rekening saja.</p>
