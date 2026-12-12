@@ -37,7 +37,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex overflow-x-hidden w-full max-w-[100vw]">
-      {/* SIDEBAR PC - SUDAH DIBERSIHKAN */}
+      {/* SIDEBAR PC */}
       <div className="hidden md:flex flex-col w-60 bg-zinc-950 border-r border-zinc-800 p-4 fixed h-full z-20 shrink-0">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-xl font-black shrink-0">✨</div>
@@ -48,14 +48,13 @@ export default function Home() {
         </div>
         <p className="text-[11px] tracking-widest text-zinc-500 mb-2">CREATE</p>
         <a href="/" className="bg-zinc-900 px-4 py-3 rounded-xl mb-1 font-bold">🏠 Beranda</a>
-        {/* BELI TOKEN PINDAH KE ATAS */}
+        {/* BELI TOKEN PALING ATAS - SESUAI MAU KAMU */}
         <a href="/beli" className="px-4 py-3 rounded-xl mb-1 bg-yellow-500 text-black font-bold hover:bg-yellow-400">💎 Beli Token</a>
         <a href="/chat?mode=ide-tiktok" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🎬 Ide TikTok</a>
         <a href="/chat?mode=affiliate" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🛒 Script Affiliate</a>
         <a href="/chat?mode=musik" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">🎵 Lirik + Musik</a>
         <a href="/chat?mode=bebas" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">💬 Chat Bebas</a>
 
-        {/* DROPDOWN VIDEO - KODE LAMA KAMU DISIMPAN DI SINI, TIDAK DIBUANG */}
         <details className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900 cursor-pointer">
           <summary className="font-bold list-none flex justify-between items-center"><span>🎥 Video</span><span className="text-xs">▼</span></summary>
           <div className="mt-2 flex flex-col gap-1 pl-2">
@@ -64,10 +63,9 @@ export default function Home() {
           </div>
         </details>
 
-        {/* HUBUNGI KAMI - PAKAI GMAIL, BUKAN WA */}
-        <a href="mailto:tarnasuyana1@gmail.com?subject=Tanya TARNA AI&body=Halo TARNA AI, saya mau tanya..." className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📞 Hubungi Kami</a>
+        {/* HUBUNGI KAMI - SAMA PERSIS DENGAN DI /BELI, KE /KONTAK, BUKAN MAILTO */}
+        <a href="/kontak" className="px-4 py-3 rounded-xl mb-1 hover:bg-zinc-900">📩 Hubungi Kami</a>
 
-        {/* ACCOUNT + DASHBOARD + KUCING + TETRIS SUDAH DIHAPUS */}
         <div className="mt-auto bg-zinc-900 p-3 rounded-xl flex items-center gap-3 overflow-hidden">
           {user ? (
             avatarUrl ? <img src={avatarUrl} className="w-10 h-10 rounded-full border-2 border-purple-500 object-cover shrink-0" /> : <div className="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-bold shrink-0">{user.email?.[0]?.toUpperCase()}</div>
@@ -95,7 +93,7 @@ export default function Home() {
           )}
         </div>
 
-        {/* MENU HP - SUDAH DIBERSIHKAN JUGA */}
+        {/* MENU HP */}
         {menuOpen && (
           <div className="md:hidden mx-4 mt-3 bg-zinc-900 border border-zinc-700 rounded-2xl p-3 overflow-hidden">
             {user ? (
@@ -120,7 +118,7 @@ export default function Home() {
               <summary className="font-semibold list-none">🎥 Video ▼</summary>
               <a href="/chat" className="block px-4 py-2 mt-2 bg-zinc-800 rounded-lg text-sm font-bold">✨ Video Generator (MAGI-2) - Segera Hadir</a>
             </details>
-            <a href="mailto:tarnasuyana1@gmail.com?subject=Tanya TARNA AI&body=Halo TARNA AI, saya mau tanya..." className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">📞 Hubungi Kami</a>
+            <a href="/kontak" className="block px-4 py-3 rounded-xl hover:bg-zinc-800 font-semibold">📩 Hubungi Kami / Kontak</a>
           </div>
         )}
 
@@ -144,7 +142,6 @@ export default function Home() {
           <h1 className="text-3xl sm:text-4xl font-black leading-tight mb-3">Bikin Ide TikTok,<br/>Script Jualan & Lagu<br/><span className="text-purple-400">dalam 10 Detik.</span></h1>
           <p className="text-zinc-400 text-sm mb-6">Tidak perlu mikir berjam-jam. Ketik niche / produk / tema lagu kamu, TARNA AI langsung kasih hasil siap pakai. 1 Chat = 1 Token. Tamu dapat 3x GRATIS.</p>
 
-          {/* 4 KARTU - SUDAH DITAMBAH CHAT BEBAS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <a href="/chat?mode=ide-tiktok" className="bg-zinc-900 border border-zinc-800 hover:border-purple-500 rounded-2xl p-4 block">
               <div className="text-3xl mb-2">🎬</div>
@@ -181,8 +178,7 @@ export default function Home() {
             <p className="text-center text-xs text-zinc-500 mt-2">Tidak perlu login untuk 3x pertama • Login Google dapat 20 Token Gratis</p>
           </div>
 
-          {/* KUCING + TETRIS DI BAWAH SUDAH DIHAPUS, DIGANTI HUBUNGI KAMI */}
-          <a href="mailto:tarnasuyana1@gmail.com?subject=Tanya TARNA AI&body=Halo TARNA AI, saya mau tanya..." className="block mt-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl font-bold text-center text-sm">📞 Hubungi Kami - tarnasuyana1@gmail.com</a>
+          <a href="/kontak" className="block mt-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl font-bold text-center text-sm">📩 Bingung Bayar? Hubungi Kami</a>
           <p className="text-center text-xs text-zinc-600 mt-4">Video Generator (MAGI-2) ada di menu 🎥 Video di atas, sedang dalam pengembangan.</p>
         </div>
       </div>
