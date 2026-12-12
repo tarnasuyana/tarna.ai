@@ -2,6 +2,9 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../src/lib/supabase";
 
+// ✅ ADMIN DIKUNCI: Cuma Gmail ini yang bisa buka
+const ADMIN_EMAIL = "tarnasuyana1@gmail.com";
+
 export default function Admin() {
   const [list, setList] = useState<any[]>([]);
   const [tokens, setTokens] = useState<any[]>([]);
@@ -9,6 +12,8 @@ export default function Admin() {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState<"bukti" | "token">("bukti");
   const [tambahJumlah, setTambahJumlah] = useState<{ [email: string]: string }>({});
+  const [user, setUser] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const load = async () => {
     const { data } = await supabase.from("payment_proofs").select("*").order("created_at", { ascending: false });
@@ -17,7 +22,26 @@ export default function Admin() {
     setTokens(tokenData || []);
     setLoading(false);
   };
-  useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    const checkAdmin = async () => {
+      const { data } = await supabase.auth.getSession();
+      const u = data.session?.user;
+      setUser(u || null);
+      if (u && u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        setIsAdmin(true);
+        load();
+      } else {
+        setIsAdmin(false);
+        setLoading(false);
+      }
+    };
+    checkAdmin();
+  }, []);
+
+  const loginGoogle = async () => {
+    await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/admin" } });
+  };
 
   const setujui = async (item: any) => {
     if (!confirm(`Setujui ${item.email} - tambah ${item.paket_token} Token?`)) return;
@@ -50,7 +74,6 @@ export default function Admin() {
     load();
   };
 
-  // --- BARU: ADMIN TAMBAH TOKEN MANUAL ---
   const tambahToken = async (email: string) => {
     const jumlah = parseInt(tambahJumlah[email] || "0");
     if (!jumlah || jumlah <= 0) { alert("Isi dulu jumlah tokennya, contoh 20"); return; }
@@ -72,7 +95,26 @@ export default function Admin() {
     load();
   };
 
-  if (loading) return <div className="min-h-screen bg-black text-white p-6">Loading Admin...</div>;
+  if (loading) return <div className="min-h-screen bg-black text-white p-6">Cek akses admin...</div>;
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center p-4">
+        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 max-w-sm w-full text-center">
+          <p className="text-5xl mb-3">🔒</p>
+          <h1 className="text-xl font-black">Akses Ditolak</h1>
+          <p className="text-sm text-zinc-400 mt-2">Halaman ini hanya untuk Admin TARNA AI.</p>
+          {user ? (
+            <p className="text-xs text-red-400 mt-2">Kamu login sebagai: {user.email}<br/>Bukan email admin.</p>
+          ) : (
+            <p className="text-xs text-zinc-500 mt-2">Kamu belum login.</p>
+          )}
+          {!user && <button onClick={loginGoogle} className="w-full mt-4 py-3 bg-white text-black rounded-full font-bold text-sm">Login dengan Google sebagai Admin</button>}
+          <a href="/" className="block mt-3 py-3 bg-zinc-800 rounded-full font-bold text-sm">← Kembali ke Beranda</a>
+        </div>
+      </div>
+    );
+  }
 
   const totalTokenAll = tokens.reduce((sum, t) => sum + (t.total_token || 0), 0);
   const filteredTokens = tokens.filter(t => t.email?.toLowerCase().includes(search.toLowerCase()));
@@ -80,7 +122,8 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white p-4 max-w-[900px] mx-auto">
       <h1 className="text-3xl font-black">📊 Admin - TARNA AI</h1>
-      <p className="text-zinc-400 text-sm mt-1">Total {list.length} bukti masuk • {tokens.length} user punya token • Total Token Beredar: {totalTokenAll}</p>
+      <p className="text-sm text-green-400 mt-1">Login sebagai Admin: {user.email} ✅</p>
+      <p className="text-zinc-400 text-sm">Total {list.length} bukti masuk • {tokens.length} user punya token • Total Token Beredar: {totalTokenAll}</p>
 
       <div className="flex gap-2 mt-3 flex-wrap">
         <button onClick={load} className="bg-zinc-800 px-4 py-2 rounded-full text-sm">🔄 Refresh</button>
@@ -133,15 +176,8 @@ export default function Admin() {
                   </div>
                   <button onClick={() => resetToken(t.email)} className="bg-zinc-800 px-3 py-1.5 rounded-lg text-xs shrink-0">Reset 0</button>
                 </div>
-                {/* INPUT TAMBAH TOKEN MANUAL */}
                 <div className="flex gap-2 mt-3">
-                  <input
-                    type="number"
-                    value={tambahJumlah[t.email] || ""}
-                    onChange={(e) => setTambahJumlah({ ...tambahJumlah, [t.email]: e.target.value })}
-                    placeholder="Jumlah, cth: 20"
-                    className="flex-1 bg-zinc-800 px-3 py-2.5 rounded-xl text-sm outline-none"
-                  />
+                  <input type="number" value={tambahJumlah[t.email] || ""} onChange={(e) => setTambahJumlah({ ...tambahJumlah, [t.email]: e.target.value })} placeholder="Jumlah, cth: 20" className="flex-1 bg-zinc-800 px-3 py-2.5 rounded-xl text-sm outline-none" />
                   <button onClick={() => tambahToken(t.email)} className="bg-green-600 px-4 py-2.5 rounded-xl text-sm font-bold shrink-0">➕ Tambah Token</button>
                 </div>
                 <div className="flex gap-2 mt-2">
